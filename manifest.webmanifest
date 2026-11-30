@@ -1,0 +1,10 @@
+{
+  "name": "Word Galaxy · 单词星系",
+  "short_name": "Word Galaxy",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#060c18",
+  "theme_color": "#07101f",
+  "lang": "zh-CN",
+  "icons": []
+}
