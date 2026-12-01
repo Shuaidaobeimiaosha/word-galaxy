@@ -34,6 +34,22 @@ export interface TypingRound {
   accuracy: number;
 }
 
+export interface MistakeProgress {
+  wrong: number;
+  correct: number;
+  streak: number;
+  status: "review" | "learning" | "mastered";
+  updatedAt: number;
+}
+
+export interface PracticeRound {
+  at: number;
+  mode: "word" | "sentence" | "dictation" | "spell" | "listen";
+  items: number;
+  correct: number;
+  duration: number;
+}
+
 export interface Progress {
   version: 2;
   datasetId: string;
@@ -44,6 +60,8 @@ export interface Progress {
   session: ActiveSession | null;
   /** Rolling list of recent mistakes, newest first. */
   mistakes: string[];
+  mistakeStats: Record<string, MistakeProgress>;
+  practiceRounds: PracticeRound[];
 }
 
 export interface Settings {
@@ -87,6 +105,8 @@ export const emptyProgress = (datasetId: string): Progress => ({
   typing: [],
   session: null,
   mistakes: [],
+  mistakeStats: {},
+  practiceRounds: [],
 });
 
 export const dayKey = (d = new Date()) =>
@@ -140,6 +160,12 @@ export function sanitizeProgress(v: unknown, datasetId: string): Progress {
   if (isObj(v.cards)) for (const [k, c] of Object.entries(v.cards)) if (validCard(c)) out.cards[k] = c;
   if (Array.isArray(v.bookmarks)) out.bookmarks = v.bookmarks.filter((x): x is string => typeof x === "string").slice(0, 20000);
   if (Array.isArray(v.mistakes)) out.mistakes = v.mistakes.filter((x): x is string => typeof x === "string").slice(0, 300);
+  if (isObj(v.mistakeStats))
+    for (const [id, m] of Object.entries(v.mistakeStats))
+      if (isObj(m) && num(m.wrong, 0) && num(m.correct, 0) && num(m.streak, 0, 5) && ["review", "learning", "mastered"].includes(m.status as string) && num(m.updatedAt, 0))
+        out.mistakeStats[id] = { wrong: m.wrong as number, correct: m.correct as number, streak: m.streak as number, status: m.status as MistakeProgress["status"], updatedAt: m.updatedAt as number };
+  if (Array.isArray(v.practiceRounds))
+    out.practiceRounds = v.practiceRounds.filter((r): r is PracticeRound => isObj(r) && num(r.at, 0) && ["word", "sentence", "dictation", "spell", "listen"].includes(r.mode as string) && num(r.items, 0) && num(r.correct, 0) && r.correct <= r.items && num(r.duration, 0)).slice(-1000);
   if (isObj(v.days))
     for (const [k, d] of Object.entries(v.days))
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && isObj(d) && num(d.n, 0) && num(d.r, 0) && num(d.c, 0) && num(d.t, 0))
@@ -262,6 +288,19 @@ export const store = {
 
 export function useStore<T>(select: (s: State) => T): T {
   return useSyncExternalStore(store.subscribe, () => select(state), () => select(state));
+}
+
+export function recordMistakeAnswer(p: Progress, id: string, correct: boolean, now = Date.now()): Progress {
+  const previous = p.mistakeStats[id];
+  if (correct && !previous && !p.mistakes.includes(id)) return p;
+  const next = correct
+    ? { wrong: previous?.wrong ?? 0, correct: (previous?.correct ?? 0) + 1, streak: Math.min(5, (previous?.streak ?? 0) + 1), status: (previous?.streak ?? 0) + 1 >= 5 ? "mastered" as const : (previous?.streak ?? 0) + 1 >= 3 ? "learning" as const : "review" as const, updatedAt: now }
+    : { wrong: (previous?.wrong ?? 0) + 1, correct: previous?.correct ?? 0, streak: 0, status: "review" as const, updatedAt: now };
+  return {
+    ...p,
+    mistakes: correct ? p.mistakes : [id, ...p.mistakes.filter((x) => x !== id)].slice(0, 300),
+    mistakeStats: { ...p.mistakeStats, [id]: next },
+  };
 }
 
 export function bumpDay(p: Progress, patch: Partial<DayStat>): Progress {
