@@ -7,7 +7,7 @@ import { morphFrom } from "../lib/motion";
 import { go, openWord, type Route } from "../lib/router";
 import { buildSession } from "../store/session";
 import { isMastered } from "../store/srs";
-import { dayKey, store, useStore } from "../store/store";
+import { store, useStore } from "../store/store";
 import { Illustration } from "../ui/Illustration";
 import { searchAtlas } from "../ui/Palette";
 import { Speak } from "../ui/Speak";
@@ -112,11 +112,12 @@ export function AtlasPage({
   const setFilter = (patch: Partial<Extract<Route, { page: "atlas" }>>) =>
     go({ page: "atlas", topic, level, view: route.view, ...patch }, null, true);
 
-  // Turn the current PEP grade/book/unit filter into a short guided lesson.
-  // Only unseen words and reviews that are due are included.
-  const remainingNew = Math.max(0, settings.dailyNew - (progress.days[dayKey()]?.n ?? 0));
+  // An explicitly selected curriculum lesson is separate from the automatic
+  // daily plan: keep each lesson bite-sized, but don't disable it just because
+  // the learner has already reached today's suggested new-word allowance.
+  // Reviews in the selected scope are always placed before fresh words.
   const dueInScope = list.filter((w) => cards[w.id] && cards[w.id].due <= Date.now()).slice(0, 120);
-  const freshInScope = list.filter((w) => !cards[w.id]).slice(0, remainingNew);
+  const freshInScope = list.filter((w) => !cards[w.id]).slice(0, Math.max(1, settings.dailyNew));
   const studyIds = [...dueInScope, ...freshInScope].map((w) => w.id);
   const hasCurriculumScope = grade !== null || term !== null || unit !== null;
 
