@@ -193,7 +193,7 @@ export function AtlasPage({
                   {name}
                 </button>
               ))}
-            </div>}
+            </div>
           </>
         )}
         <div className="filters-row">
