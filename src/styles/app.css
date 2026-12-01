@@ -4125,3 +4125,85 @@ a:hover .mark-needle,
 .streak-panel .mini-stats div:first-child dd {
   color: var(--ochre);
 }
+
+
+/* ---------- focused listening practice ---------- */
+.listen-round {
+  min-height: 70vh;
+}
+.listen-panel {
+  width: min(100%, 760px);
+  margin: 24px auto;
+  padding: clamp(22px, 5vw, 44px);
+  text-align: center;
+}
+.listen-panel .display {
+  margin: 14px 0 24px;
+  font-size: clamp(28px, 5vw, 46px);
+}
+.listen-audio-actions {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 24px auto 30px;
+}
+.listen-audio-actions .listen-orb {
+  border: 0;
+  cursor: pointer;
+}
+.listen-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.listen-choice {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color .18s, background .18s, opacity .18s;
+}
+.listen-choice span {
+  flex: 1;
+  font: 600 19px/1.2 var(--serif);
+}
+.listen-choice kbd {
+  color: var(--ink-3);
+}
+.listen-choice.is-correct {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+.listen-choice.is-wrong {
+  border-color: var(--terra);
+  background: var(--terra-soft);
+}
+.listen-choice.is-dim {
+  opacity: .5;
+}
+.listen-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  margin: 22px auto 0;
+  color: var(--ink-2);
+}
+.listen-feedback b {
+  color: var(--ink);
+  font-size: 18px;
+}
+.listen-feedback .btn {
+  margin-top: 8px;
+}
+@media (max-width: 520px) {
+  .listen-choices { grid-template-columns: 1fr; }
+  .listen-choice { min-height: 58px; }
+}
