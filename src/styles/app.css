@@ -4264,3 +4264,62 @@ button:disabled {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ---------- read-along feedback ---------- */
+.read-along-score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  animation: score-in 420ms var(--spring) both;
+}
+.read-along-score-number {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 76px;
+  color: var(--sage-ink);
+}
+.read-along-score-number strong {
+  font: 600 42px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.read-along-score-number span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.read-along-score-copy {
+  display: grid;
+  gap: 3px;
+}
+.read-along-score-copy b {
+  font-size: 15px;
+}
+.read-along-score-copy span {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.read-along-score.is-high {
+  border-color: color-mix(in oklab, var(--sage) 35%, var(--line));
+  background: var(--sage-soft);
+}
+.read-along-score.is-mid {
+  border-color: color-mix(in oklab, var(--ochre) 35%, var(--line));
+  background: var(--ochre-soft);
+}
+.read-along-score.is-practice {
+  border-color: var(--line);
+  background: var(--card-2);
+}
+.read-along-score.is-mid .read-along-score-number { color: var(--ochre); }
+.read-along-score.is-practice .read-along-score-number { color: var(--terra-ink); }
+.read-along-retry { margin-top: 12px; }
+@keyframes score-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

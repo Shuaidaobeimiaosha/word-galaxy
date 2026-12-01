@@ -153,6 +153,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
   const [message, setMessage] = useState("");
+  const [score, setScore] = useState<number | null>(null);
   const recognition = useRef<RecognitionLike | null>(null);
   const sentence = entry.ex[0]?.en ?? "";
   const target = mode === "sentence" && sentence ? sentence : entry.w;
@@ -174,6 +175,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
     if (!SpeechRecognition || listening) return;
     recognition.current?.stop();
     setHeard("");
+    setScore(null);
     setMessage("正在听，请清晰地读出来……");
     try {
       const instance = new SpeechRecognition();
@@ -185,15 +187,33 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
       instance.onresult = (event) => {
         const transcript = Array.from(event.results).map((r) => r[0]?.transcript ?? "").join(" ").trim();
         setHeard(transcript);
-        const clean = (value: string) => value.toLocaleLowerCase().replace(/[^a-z0-9']/g, "");
-        const expected = clean(target);
-        const actual = clean(transcript);
-        const closeEnough = mode === "sentence"
-          ? actual.length > 0 && (actual === expected || actual.includes(expected) || expected.includes(actual))
-          : actual === expected;
-        setMessage(closeEnough
-          ? "听起来不错！继续保持。"
-          : "已经听到你的声音了。再听一遍标准发音，试着慢一点读。");
+        const tokens = (value: string) => value.toLocaleLowerCase().match(/[a-z0-9']+/g) ?? [];
+        const expected = tokens(target);
+        const actual = tokens(transcript);
+        const distance = (a: string[], b: string[]) => {
+          let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+          for (let i = 1; i <= a.length; i++) {
+            const current = [i];
+            for (let j = 1; j <= b.length; j++) {
+              current[j] = Math.min(
+                current[j - 1] + 1,
+                previous[j] + 1,
+                previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+              );
+            }
+            previous = current;
+          }
+          return previous[b.length];
+        };
+        const total = Math.max(expected.length, actual.length, 1);
+        const result = Math.max(0, Math.round((1 - distance(expected, actual) / total) * 100));
+        setScore(result);
+        setMessage(result >= 90
+          ? "太棒了！识别结果和目标内容非常接近。"
+          : result >= 70
+            ? "不错！再听一遍标准发音，试着把每个词读清楚。"
+            : "别着急，已经勇敢开口啦。听一遍标准发音，再慢慢试一次。");
+        void cue(result >= 85 ? "complete" : "twinkle");
       };
       instance.onerror = (event) => {
         setListening(false);
@@ -213,6 +233,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
     if (listening) stop();
     setMode(next);
     setHeard("");
+    setScore(null);
     setMessage("");
   };
 
@@ -240,9 +261,21 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
           <span className="read-along-unsupported">当前浏览器不支持自动识别，可听读后自行练习</span>
         )}
       </div>
+      {score !== null && (
+        <div className={`read-along-score ${score >= 85 ? "is-high" : score >= 70 ? "is-mid" : "is-practice"}`} role="status" aria-live="polite">
+          <div className="read-along-score-number"><strong>{score}</strong><span>分</span></div>
+          <div className="read-along-score-copy">
+            <b>{score >= 90 ? "太棒了！" : score >= 70 ? "继续加油！" : "再试一次！"}</b>
+            <span>本次语音识别匹配度</span>
+          </div>
+        </div>
+      )}
       {heard && <p className="read-along-heard">识别结果：{heard}</p>}
       {message && <p className="read-along-message" role="status">{message}</p>}
-      <p className="read-along-privacy">语音识别由浏览器或系统服务提供，可能按其隐私政策处理语音；词光不会保存录音。识别结果仅供练习参考，并非专业发音评分。</p>
+      {score !== null && (
+        <button type="button" className="btn btn-ghost read-along-retry" onClick={start}>再读一次</button>
+      )}
+      <p className="read-along-privacy">评分根据语音识别文本与目标内容的匹配程度计算，不代表专业发音测评；识别由浏览器或系统服务提供，词光不会保存录音。</p>
     </section>
   );
 }
