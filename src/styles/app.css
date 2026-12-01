@@ -4207,3 +4207,60 @@ a:hover .mark-needle,
   .listen-choices { grid-template-columns: 1fr; }
   .listen-choice { min-height: 58px; }
 }
+
+
+/* ---------- interaction and responsive polish ---------- */
+:where(button, a, input, [role="button"]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ochre) 78%, white);
+  outline-offset: 3px;
+}
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled),
+  .icon-btn:not(:disabled),
+  .mode-card:not(:disabled),
+  .listen-choice:not(:disabled),
+  .option:not(:disabled) {
+    transition: transform 180ms var(--ease), background-color 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+  .btn:not(:disabled):active,
+  .icon-btn:not(:disabled):active,
+  .mode-card:not(:disabled):active,
+  .listen-choice:not(:disabled):active,
+  .option:not(:disabled):active {
+    transform: translateY(1px) scale(.985);
+  }
+}
+@media (max-width: 759px) {
+  :root { --gutter: 16px; }
+  .tabbar {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .read-along {
+    margin-inline: 0;
+    padding: 16px;
+  }
+  .read-along-controls {
+    gap: 10px;
+  }
+  .read-along-controls > * {
+    max-width: 100%;
+  }
+  .read-along-controls .btn,
+  .read-along-controls .speak {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
