@@ -143,6 +143,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
                 <a className="mistake-word" href={`#/me?w=${encodeURIComponent(word.id)}`}>
                   <b lang="en">{word.word}</b>
                   <span>{word.zh}</span>
+                  <small className={`mistake-status is-${progress.mistakeStats[word.id]?.status ?? "review"}`}>{(progress.mistakeStats[word.id]?.status ?? "review") === "mastered" ? "已掌握" : (progress.mistakeStats[word.id]?.status ?? "review") === "learning" ? "正在掌握" : "待复习"} · 连对 {progress.mistakeStats[word.id]?.streak ?? 0}/5</small>
                 </a>
                 <button className="mistake-audio" onClick={() => play(atlas.audio(word, settings.accent), word.word, settings.accent)} aria-label={`播放 ${word.word} 发音`} title="播放发音">
                   <Volume2 size={18} />
