@@ -1,9 +1,11 @@
-import { Headphones, Keyboard, RotateCcw, Type, Volume2 } from "lucide-react";
+import { Headphones, Keyboard, Mic, MicOff, RotateCcw, Type, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas } from "../atlas/context";
 import type { Entry } from "../atlas/types";
 import { distractors } from "../store/session";
 import { play, stopAudio } from "../lib/audio";
+import { primeCues, scoreCue } from "../lib/sound";
+import { Speak } from "../ui/Speak";
 import { cue } from "../lib/sound";
 import { hashSeed } from "../lib/text";
 import { clean, correctCharacterCount, practiceBatch, same, typingDelta, typingMetrics } from "../lib/typing";
@@ -11,12 +13,13 @@ import { recordMistakeAnswer, store, useStore } from "../store/store";
 import { AmbiencePicker } from "../ui/Ambience";
 import { Illustration } from "../ui/Illustration";
 
-type Mode = "word" | "sentence" | "dictation" | "listen" | "spell";
+type Mode = "word" | "sentence" | "dictation" | "listen" | "spell" | "read-along";
 type Source = "recent" | "mistakes" | "saved" | "path";
 
 const MODES: [Mode, string, string, typeof Type][] = [
   ["word", "单词", "看图写出单词", Type],
   ["sentence", "例句", "照着抄写，练出手感", Keyboard],
+  ["read-along", "例句跟读", "听标准朗读，再开口练习", Mic],
   ["dictation", "句子听写", "听声音，写下整句", Headphones],
   ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
   ["listen", "听音辨词", "听发音，选出正确单词", Headphones],
@@ -36,6 +39,7 @@ export function Practice() {
   const [source, setSource] = useState<Source>(() => window.location.hash.includes("source=mistakes") ? "mistakes" : Object.keys(progress.cards).length ? "recent" : "path");
   const [round, setRound] = useState<{ entries: Entry[]; key: number } | null>(null);
   const [listenRound, setListenRound] = useState<{ entries: Entry[]; key: number } | null>(null);
+  const [readRound, setReadRound] = useState<{ entries: Entry[]; key: number } | null>(null);
 
   const pool = useMemo(() => {
     const learned = Object.entries(progress.cards)
@@ -51,13 +55,15 @@ export function Practice() {
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
     if (!entries.length) return;
     if (mode === "listen") setListenRound({ entries, key: Date.now() });
+    else if (mode === "read-along") setReadRound({ entries, key: Date.now() });
     else setRound({ entries, key: Date.now() });
   };
 
   if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} />;
-  if (round && mode !== "listen") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
+  if (readRound) return <SentenceReadAlongRound key={readRound.key} entries={readRound.entries} onExit={() => setReadRound(null)} onAgain={start} />;
+  if (round && mode !== "listen" && mode !== "read-along") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
 
-  const typingMode = mode === "listen" ? null : mode;
+  const typingMode = mode === "listen" || mode === "read-along" ? null : mode;
   const best = typingMode ? progress.typing.filter((t) => t.mode === typingMode).reduce((m, t) => Math.max(m, t.wpm), 0) : 0;
   return (
     <div className="page practice">
@@ -112,13 +118,161 @@ export function Practice() {
               <dd>{progress.typing.length}</dd>
             </div>
           </dl>
-          <p className="muted">{mode === "listen" ? "听清发音后，从四个选项中选出正确单词。可以重复播放或慢速播放。" : mode === "spell" ? "先听单词发音，再根据中文释义拼出完整单词。不会显示英文答案。" : "WPM 按标准每 5 个字符计 1 词，只统计正确输入。"}</p>
+          <p className="muted">{mode === "listen" ? "听清发音后，从四个选项中选出正确单词。可以重复播放或慢速播放。" : mode === "spell" ? "先听单词发音，再根据中文释义拼出完整单词。不会显示英文答案。" : mode === "read-along" ? "每个词选取一条例句，先听标准朗读，再使用麦克风跟读并查看识别匹配度。" : "WPM 按标准每 5 个字符计 1 词，只统计正确输入。"}</p>
         </section>
       </div>
     </div>
   );
 }
 
+
+
+type SpeechResult = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechResult) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike;
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+};
+
+function sentenceMatchScore(expectedText: string, actualText: string) {
+  const tokens = (value: string) => value.toLocaleLowerCase().match(/[a-z0-9']+/g) ?? [];
+  const a = tokens(expectedText);
+  const b = tokens(actualText);
+  if (!b.length) return 0;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    previous = current;
+  }
+  return Math.max(0, Math.round((1 - previous[b.length] / Math.max(a.length, b.length, 1)) * 100));
+}
+
+function SentenceReadAlongRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+  const settings = useStore((s) => s.settings);
+  const [i, setI] = useState(0);
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [score, setScore] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+  const [correct, setCorrect] = useState(0);
+  const startedAt = useRef(Date.now());
+  const recognition = useRef<SpeechRecognitionLike | null>(null);
+  const entry = entries[i];
+  const example = entry.ex[0];
+  const SpeechRecognition = typeof window !== "undefined"
+    ? (window as SpeechRecognitionWindow).SpeechRecognition || (window as SpeechRecognitionWindow).webkitSpeechRecognition
+    : undefined;
+
+  useEffect(() => () => {
+    recognition.current?.stop();
+    recognition.current = null;
+    stopAudio();
+  }, []);
+
+  const stop = () => {
+    recognition.current?.stop();
+    setListening(false);
+  };
+
+  const start = () => {
+    if (!SpeechRecognition || listening) return;
+    stopAudio();
+    if (settings.sfx) primeCues();
+    recognition.current?.stop();
+    setHeard("");
+    setScore(null);
+    setMessage("正在听，请完整、自然地读出这条例句……");
+    try {
+      const instance = new SpeechRecognition();
+      recognition.current = instance;
+      instance.lang = settings.accent === "uk" ? "en-GB" : "en-US";
+      instance.continuous = false;
+      instance.interimResults = false;
+      instance.onstart = () => setListening(true);
+      instance.onresult = (event) => {
+        const transcript = Array.from(event.results).map((r) => r[0]?.transcript ?? "").join(" ").trim();
+        const result = sentenceMatchScore(example.en, transcript);
+        setHeard(transcript);
+        setScore(result);
+        setCorrect((n) => n + (result >= 85 ? 1 : 0));
+        setMessage(result >= 90 ? "太棒了！整条例句读得很完整。" : result >= 70 ? "不错！再听一遍，试着把整句话读得更连贯。" : "别着急，慢慢读。先听标准发音，再试一次。");
+        if (settings.sfx) scoreCue(result >= 85);
+      };
+      instance.onerror = (event) => {
+        setListening(false);
+        setMessage(event.error === "not-allowed" ? "麦克风权限未开启，请在浏览器地址栏允许使用麦克风。" : "这次没有听清，请检查麦克风后再试一次。");
+      };
+      instance.onend = () => setListening(false);
+      instance.start();
+    } catch {
+      setListening(false);
+      setMessage("暂时无法启动麦克风，请检查浏览器权限后重试。");
+    }
+  };
+
+  const next = () => {
+    stop();
+    stopAudio();
+    if (i + 1 < entries.length) {
+      setI((n) => n + 1);
+      setHeard("");
+      setScore(null);
+      setMessage("");
+    } else {
+      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence", items: entries.length, correct, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
+      onExit();
+    }
+  };
+
+  return (
+    <div className="page practice typing">
+      <header className="typing-top">
+        <button className="btn btn-ghost" onClick={() => { stop(); onExit(); }}>结束</button>
+        <div className="learn-progress"><span style={{ width: `${(i / entries.length) * 100}%` }} /></div>
+        <span className="typing-meter"><b>{i + 1}</b> / {entries.length}</span>
+      </header>
+      <section className="panel sentence-read-along">
+        <p className="eyebrow">SPEAK ALOUD · 例句跟读</p>
+        <h2 className="display" lang="en">{example.en}</h2>
+        <p className="lede">{example.zh}</p>
+        <div className="read-along-controls">
+          <Speak url={null} text={example.en} accent={settings.accent} label="听标准朗读" />
+          {SpeechRecognition ? (
+            <button type="button" className={`btn ${listening ? "btn-terra" : "btn-ghost"}`} onClick={listening ? stop : start} aria-pressed={listening}>
+              {listening ? <MicOff size={17} /> : <Mic size={17} />} {listening ? "停止" : "我来跟读"}
+            </button>
+          ) : <span className="muted">当前浏览器不支持自动识别，仍可播放标准朗读并自行练习。</span>}
+        </div>
+        {score !== null && (
+          <div className={`read-along-score ${score >= 85 ? "is-high" : score >= 70 ? "is-mid" : "is-practice"}`} role="status" aria-live="polite">
+            <div className="read-along-score-number"><strong>{score}</strong><span>分</span></div>
+            <div className="read-along-score-copy"><b>{score >= 90 ? "太棒了！" : score >= 70 ? "继续加油！" : "再试一次！"}</b><span>本次语音识别匹配度</span></div>
+          </div>
+        )}
+        {heard && <p className="read-along-heard">识别结果：{heard}</p>}
+        {message && <p className="read-along-message" role="status">{message}</p>}
+        <p className="read-along-privacy">评分根据语音识别文本与目标例句的匹配程度计算，不代表专业发音测评；识别由浏览器或系统服务提供，词光不会保存录音。</p>
+        <div className="summary-actions">
+          <button className="btn btn-ghost" onClick={onExit}>返回练习</button>
+          <button className="btn btn-primary btn-xl" onClick={next}>{i + 1 === entries.length ? "完成本轮" : "下一条例句"} <RotateCcw size={17} /></button>
+        </div>
+      </section>
+    </div>
+  );
+}
 
 function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit: () => void; onAgain: () => void }) {
   const atlas = useAtlas();
@@ -213,7 +367,7 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
   );
 }
 
-function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "listen">; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "listen" | "read-along">; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
