@@ -40,6 +40,9 @@ export function AtlasPage({
   const bookmarks = useStore((s) => s.progress.bookmarks);
   const [q, setQ] = useState(route.q ?? "");
   const [status, setStatus] = useState<Status>("all");
+  const [grade, setGrade] = useState<number | null>(null);
+  const [term, setTerm] = useState<"上" | "下" | null>(null);
+  const [unit, setUnit] = useState<string | null>(null);
   const [view, setViewState] = useState<View>(() =>
     route.view === "galaxy" || route.view === "list" || route.view === "grid"
       ? route.view
@@ -73,6 +76,14 @@ export function AtlasPage({
     }
   }, [view]);
 
+  const unitOptions = useMemo(() => {
+    const found = new Map<string, string>();
+    atlas.words.forEach((w) => w.curriculum?.forEach((c) => {
+      if ((grade === null || c.grade === grade) && (term === null || c.term === term)) found.set(c.unitId, c.name);
+    }));
+    return [...found.entries()];
+  }, [atlas, grade, term]);
+
   const list = useMemo(() => {
     const saved = new Set(bookmarks);
     const ti = topic ? atlas.topics.findIndex((t) => t[0] === topic) : -1;
@@ -81,6 +92,10 @@ export function AtlasPage({
     return base.filter((w) => {
       if (ti >= 0 && w.topic !== ti) return false;
       if (li >= 0 && w.cefr !== li) return false;
+      if (grade !== null || term !== null || unit !== null) {
+        const curriculum = w.curriculum ?? [];
+        if (!curriculum.some((c) => (grade === null || c.grade === grade) && (term === null || c.term === term) && (unit === null || c.unitId === unit))) return false;
+      }
       const c = cards[w.id];
       if (status === "new") return !c;
       if (status === "learning") return !!c && !isMastered(c);
@@ -88,7 +103,7 @@ export function AtlasPage({
       if (status === "saved") return saved.has(w.id);
       return true;
     });
-  }, [atlas, q, topic, level, status, cards, bookmarks]);
+  }, [atlas, q, topic, level, status, cards, bookmarks, grade, term, unit]);
 
   const setFilter = (patch: Partial<Extract<Route, { page: "atlas" }>>) =>
     go({ page: "atlas", topic, level, view: route.view, ...patch }, null, true);
@@ -103,7 +118,7 @@ export function AtlasPage({
             <br className="br-sm" />
             都有一幅画。
           </h1>
-          <p className="lede">{atlas.examples.toLocaleString()} 条简短例句 · 英美发音 · 按 {atlas.topics.length} 个主题整理</p>
+          <p className="lede">{atlas.examples ? `${atlas.examples.toLocaleString()} 条简短例句 · ` : ""}{atlas.illustrated.toLocaleString()} 幅插画 · 按年级、册次与单元整理</p>
         </div>
         <label className="search">
           <Search size={19} />
@@ -129,6 +144,18 @@ export function AtlasPage({
       <div className="filters">
         {view !== "galaxy" && (
           <>
+            <div className="chips chips-scroll" role="group" aria-label="教材年级">
+              <button className={`chip-btn ${grade === null ? "is-on" : ""}`} onClick={() => { setGrade(null); setUnit(null); }}>全部年级</button>
+              {[3, 4, 5, 6].map((g) => <button key={g} className={`chip-btn ${grade === g ? "is-on" : ""}`} onClick={() => { setGrade(grade === g ? null : g); setUnit(null); }}>{g}年级</button>)}
+            </div>
+            <div className="chips chips-scroll" role="group" aria-label="册次">
+              <button className={`chip-btn ${term === null ? "is-on" : ""}`} onClick={() => { setTerm(null); setUnit(null); }}>上下册</button>
+              {(["上", "下"] as const).map((t) => <button key={t} className={`chip-btn ${term === t ? "is-on" : ""}`} onClick={() => { setTerm(term === t ? null : t); setUnit(null); }}>{t}册</button>)}
+            </div>
+            {unitOptions.length > 0 && <div className="chips chips-scroll" role="group" aria-label="单元">
+              <button className={`chip-btn ${unit === null ? "is-on" : ""}`} onClick={() => setUnit(null)}>全部单元</button>
+              {unitOptions.map(([id, name]) => <button key={id} className={`chip-btn ${unit === id ? "is-on" : ""}`} onClick={() => setUnit(unit === id ? null : id)}>{name}</button>)}
+            </div>}
             <div className="chips chips-scroll" role="group" aria-label="难度">
               <button
                 className={`chip-btn ${!level ? "is-on" : ""}`}

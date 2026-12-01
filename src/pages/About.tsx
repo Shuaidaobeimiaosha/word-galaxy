@@ -14,9 +14,9 @@ export function About() {
           <p className="eyebrow">关于 Word Galaxy</p>
           <h1 className="display">一词一画，探索英语。</h1>
           <p className="lede">
-            Word Galaxy 把英语词汇变成一张可以探索的星图。当前体验版包含 {atlas.count.toLocaleString()} 个基础词汇示例，每个词配有插画、中文释义、简单例句和发音。学会一个，就点亮一颗星。
+            Word Galaxy 把人教版 PEP 小学英语词汇变成一张可以探索的星图。当前载入 {atlas.count.toLocaleString()} 个去重词条，按年级、册次和单元归档。学会一个，就点亮一颗星。
           </p>
-          <p className="lede">它面向小学英语学习，学习记录保存在本地设备，无需注册。当前词库仅用于测试，不是人教版 PEP 正式词表。</p>
+          <p className="lede">词库底稿覆盖三至六年级八册的 46 个教学单元，保留重复词的教材出处。词汇转录来自社区维护的数据集，仍需逐项对照教材附录校验；未核验前不标注为官方完整词表。学习记录保存在本地设备，无需注册。</p>
           <div className="about-actions">
             <a className="btn btn-primary" href={REPO_URL} target="_blank" rel="noreferrer">
               <Github size={18} /> 在 GitHub 上查看
