@@ -156,7 +156,7 @@ export function AtlasPage({
               <button className={`chip-btn ${unit === null ? "is-on" : ""}`} onClick={() => setUnit(null)}>全部单元</button>
               {unitOptions.map(([id, name]) => <button key={id} className={`chip-btn ${unit === id ? "is-on" : ""}`} onClick={() => setUnit(unit === id ? null : id)}>{name}</button>)}
             </div>}
-            <div className="chips chips-scroll" role="group" aria-label="难度">
+            {atlas.cefr.length > 1 && <div className="chips chips-scroll" role="group" aria-label="难度">
               <button
                 className={`chip-btn ${!level ? "is-on" : ""}`}
                 onClick={() => setFilter({ level: undefined })}
@@ -193,7 +193,7 @@ export function AtlasPage({
                   {name}
                 </button>
               ))}
-            </div>
+            </div>}
           </>
         )}
         <div className="filters-row">

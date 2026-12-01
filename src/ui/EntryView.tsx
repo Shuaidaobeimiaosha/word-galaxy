@@ -28,7 +28,8 @@ export function Pronounce({ entry, refw }: { entry: Entry; refw: WordRef | Entry
   const items: ["uk" | "us", string, string][] = both
     ? [["uk", "英", entry.uk], ["us", "美", entry.us]]
     : [[accent, accent === "uk" ? "英" : "美", entry.uk || entry.us]];
-  if (!both && items[0][2] === "") return null;
+  const hasCurriculum = "curriculum" in refw && !!refw.curriculum?.length;
+  if (!both && items[0][2] === "" && !hasCurriculum) return null;
   return (
     <div className="pron">
       {(accent === "us" ? [...items].reverse() : items).map(([acc, label, ipa]) => (
