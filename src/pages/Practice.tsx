@@ -1,7 +1,8 @@
-import { Headphones, Keyboard, RotateCcw, Type } from "lucide-react";
+import { Headphones, Keyboard, RotateCcw, Type, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas } from "../atlas/context";
 import type { Entry } from "../atlas/types";
+import { distractors } from "../store/session";
 import { play, stopAudio } from "../lib/audio";
 import { cue } from "../lib/sound";
 import { hashSeed } from "../lib/text";
@@ -10,13 +11,14 @@ import { store, useStore } from "../store/store";
 import { AmbiencePicker } from "../ui/Ambience";
 import { Illustration } from "../ui/Illustration";
 
-type Mode = "word" | "sentence" | "dictation";
+type Mode = "word" | "sentence" | "dictation" | "listen";
 type Source = "recent" | "mistakes" | "saved" | "path";
 
 const MODES: [Mode, string, string, typeof Type][] = [
   ["word", "单词", "看图写出单词", Type],
   ["sentence", "例句", "照着抄写，练出手感", Keyboard],
   ["dictation", "听写", "只听声音，写下整句", Headphones],
+  ["listen", "听音辨词", "听发音，选出正确单词", Headphones],
 ];
 const SOURCES: [Source, string][] = [
   ["recent", "最近学过"],
@@ -32,6 +34,7 @@ export function Practice() {
   const [mode, setMode] = useState<Mode>("word");
   const [source, setSource] = useState<Source>(() => (Object.keys(progress.cards).length ? "recent" : "path"));
   const [round, setRound] = useState<{ entries: Entry[]; key: number } | null>(null);
+  const [listenRound, setListenRound] = useState<{ entries: Entry[]; key: number } | null>(null);
 
   const pool = useMemo(() => {
     const learned = Object.entries(progress.cards)
@@ -44,19 +47,23 @@ export function Practice() {
 
   const start = async () => {
     const ids = practiceBatch(pool, hashSeed(String(Date.now())));
-    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || e.ex.length > 0));
-    if (entries.length) setRound({ entries, key: Date.now() });
+    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || e.ex.length > 0));
+    if (!entries.length) return;
+    if (mode === "listen") setListenRound({ entries, key: Date.now() });
+    else setRound({ entries, key: Date.now() });
   };
 
-  if (round) return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
+  if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} />;
+  if (round && mode !== "listen") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
 
-  const best = progress.typing.filter((t) => t.mode === mode).reduce((m, t) => Math.max(m, t.wpm), 0);
+  const typingMode = mode === "listen" ? null : mode;
+  const best = typingMode ? progress.typing.filter((t) => t.mode === typingMode).reduce((m, t) => Math.max(m, t.wpm), 0) : 0;
   return (
     <div className="page practice">
       <header className="page-head">
-        <p className="eyebrow">练习 · Typing Studio</p>
-        <h1 className="display">让手，也记住它们。</h1>
-        <p className="lede">打字只练拼写和手感，不会改动记忆进度。</p>
+        <p className="eyebrow">练习 · Practice Studio</p>
+        <h1 className="display">让耳朵，也记住它们。</h1>
+        <p className="lede">听音辨词与听写练习，帮助孩子建立声音和单词之间的联系。</p>
       </header>
       <div className="practice-grid">
         <section className="panel">
@@ -104,14 +111,96 @@ export function Practice() {
               <dd>{progress.typing.length}</dd>
             </div>
           </dl>
-          <p className="muted">WPM 按标准每 5 个字符计 1 词，只统计正确输入。</p>
+          <p className="muted">{mode === "listen" ? "听清发音后，从四个选项中选出正确单词。可以重复播放或慢速播放。" : "WPM 按标准每 5 个字符计 1 词，只统计正确输入。"}</p>
         </section>
       </div>
     </div>
   );
 }
 
-function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+
+function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+  const atlas = useAtlas();
+  const settings = useStore((s) => s.settings);
+  const [i, setI] = useState(0);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(false);
+  const entry = entries[i];
+  const ref = atlas.byId.get(entry.id)!;
+  const options = useMemo(() => distractors(atlas, ref, "listen", hashSeed(entry.id + String(i))).map((id) => atlas.byId.get(id)!).filter(Boolean), [atlas, entry.id, i]);
+
+  useEffect(() => {
+    setChosen(null);
+    void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
+    return () => stopAudio();
+  }, [entry, atlas, settings.accent]);
+
+  const choose = (id: string) => {
+    if (chosen) return;
+    setChosen(id);
+    if (id === entry.id) {
+      setScore((s) => s + 1);
+      if (settings.sfx) void cue("correct");
+    } else if (settings.sfx) void cue("wrong");
+  };
+  const next = () => {
+    if (i + 1 >= entries.length) setDone(true);
+    else setI((n) => n + 1);
+  };
+
+  if (done) return (
+    <div className="page practice">
+      <section className="panel typing-done">
+        <p className="eyebrow">听力练习完成</p>
+        <h1 className="display">{Math.round((score / entries.length) * 100)}%</h1>
+        <p className="lede">答对 {score} / {entries.length} 个单词</p>
+        <div className="summary-actions">
+          <button className="btn btn-ghost" onClick={onExit}>返回</button>
+          <button className="btn btn-primary btn-xl" onClick={onAgain}><RotateCcw size={18} /> 再练一轮</button>
+        </div>
+      </section>
+    </div>
+  );
+
+  return (
+    <div className="page practice listen-round">
+      <header className="typing-top">
+        <button className="btn btn-ghost" onClick={onExit}>结束</button>
+        <AmbiencePicker />
+        <div className="learn-progress"><span style={{ width: `${(i / entries.length) * 100}%` }} /></div>
+        <span className="typing-meter">{i + 1}/{entries.length}</span>
+      </header>
+      <section className="panel listen-panel">
+        <p className="eyebrow">LISTEN &amp; CHOOSE · 听音辨词</p>
+        <h2 className="display">你听到的是哪个单词？</h2>
+        <div className="listen-audio-actions">
+          <button className="listen-orb" onClick={() => play(atlas.audio(entry, settings.accent), entry.w, settings.accent)} aria-label="播放标准发音"><Volume2 size={36} /></button>
+          <button className="link" onClick={() => play(atlas.audio(entry, settings.accent), entry.w, settings.accent, 0.7)}>慢速再听</button>
+        </div>
+        <div className="listen-choices">
+          {options.map((option, index) => {
+            const correct = option.id === entry.id;
+            const selected = chosen === option.id;
+            const state = chosen ? (correct ? "is-correct" : selected ? "is-wrong" : "is-dim") : "";
+            return <button key={option.id} className={`listen-choice ${state}`} onClick={() => choose(option.id)} disabled={!!chosen}>
+              <kbd>{index + 1}</kbd><span lang="en">{option.word}</span>
+              {chosen && correct && <b>✓</b>}
+              {chosen && selected && !correct && <b>×</b>}
+            </button>;
+          })}
+        </div>
+        {chosen && <div className="listen-feedback" role="status">
+          <b>{chosen === entry.id ? "答对了！" : `正确答案：${entry.w}`}</b>
+          <span>{entry.senses[0]?.zh}</span>
+          <button className="btn btn-primary" onClick={next}>{i + 1 === entries.length ? "查看成绩" : "下一题"}</button>
+        </div>}
+      </section>
+    </div>
+  );
+}
+
+function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "listen">; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
@@ -157,7 +246,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
     if (i + 1 >= entries.length) {
       setDone(true);
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
-      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
+      const typingMode = mode as "word" | "sentence" | "dictation";
+      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
 
