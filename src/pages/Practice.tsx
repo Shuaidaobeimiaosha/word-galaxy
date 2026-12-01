@@ -44,7 +44,7 @@ export function Practice() {
     const ids =
       source === "recent" ? learned : source === "mistakes" ? progress.mistakes.filter((id) => progress.mistakeStats[id]?.status !== "mastered") : source === "saved" ? progress.bookmarks : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
     return ids.filter((id) => atlas.byId.has(id));
-  }, [atlas, progress.cards, progress.mistakes, progress.bookmarks, source, startLevel]);
+  }, [atlas, progress.cards, progress.mistakes, progress.mistakeStats, progress.bookmarks, source, startLevel]);
 
   const start = async () => {
     const ids = practiceBatch(pool, hashSeed(String(Date.now())));
