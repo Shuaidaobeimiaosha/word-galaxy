@@ -28,7 +28,7 @@ export interface DayStat {
 
 export interface TypingRound {
   at: number;
-  mode: "word" | "sentence" | "dictation";
+  mode: "word" | "sentence" | "dictation" | "spell";
   items: number;
   wpm: number;
   accuracy: number;
