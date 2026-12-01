@@ -56,7 +56,8 @@ export function Practice() {
   if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} />;
   if (round && mode !== "listen") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
 
-  const best = mode === "listen" ? 0 : progress.typing.filter((t) => t.mode === mode).reduce((m, t) => Math.max(m, t.wpm), 0);
+  const typingMode = mode === "listen" ? null : mode;
+  const best = typingMode ? progress.typing.filter((t) => t.mode === typingMode).reduce((m, t) => Math.max(m, t.wpm), 0) : 0;
   return (
     <div className="page practice">
       <header className="page-head">
@@ -199,7 +200,7 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
   );
 }
 
-function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "listen">; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
