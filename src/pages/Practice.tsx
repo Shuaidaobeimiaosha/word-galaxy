@@ -214,6 +214,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const [totals, setTotals] = useState(totalsRef.current);
   const [done, setDone] = useState(false);
   const started = useRef<number | null>(null);
+  const itemFinished = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
@@ -221,6 +222,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   useEffect(() => {
     setValue("");
     started.current = null;
+    itemFinished.current = false;
     input.current?.focus();
     if (mode === "dictation") void play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent);
     if (mode === "spell") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
@@ -232,21 +234,24 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     if (done) return;
     if (started.current === null && next) started.current = performance.now();
     const d = typingDelta(value, next, target);
-    if (clean(next).length >= clean(target).length && !same(next.trimEnd(), target)) {
-      store.progress((p) => ({ ...p, mistakes: [e.id, ...p.mistakes.filter((x) => x !== e.id)].slice(0, 300) }));
-    }
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
     totalsRef.current = { ...t, typed: t.typed + d.total, correct: t.correct + d.correct };
     setTotals(totalsRef.current);
     setValue(next);
-    if (clean(next).length >= clean(target).length && same(next.trimEnd(), target)) finishItem(next);
+    if (itemFinished.current || clean(next).length < clean(target).length) return;
+    const correct = same(next.trimEnd(), target);
+    itemFinished.current = true;
+    if (!correct) {
+      store.progress((p) => ({ ...p, mistakes: [e.id, ...p.mistakes.filter((x) => x !== e.id)].slice(0, 300) }));
+    }
+    finishItem(next, correct);
   };
 
-  const finishItem = (final: string) => {
+  const finishItem = (final: string, correct: boolean) => {
     const ms = started.current ? performance.now() - started.current : 0;
-    const accepted = correctCharacterCount(final, target);
-    if (settings.sfx) void cue("correct");
+    const accepted = correct ? correctCharacterCount(final, target) : 0;
+    if (settings.sfx && correct) void cue("correct");
     const t = totalsRef.current;
     const nt = { ...t, accepted: t.accepted + accepted, ms: t.ms + ms };
     totalsRef.current = nt;
