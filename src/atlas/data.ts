@@ -1,4 +1,4 @@
-import type { Atlas, Entry, IndexRow, WordRef } from "./types";
+import type { Atlas, Entry, Example, IndexRow, WordRef } from "./types";
 import { MEDIA } from "./types";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -35,6 +35,9 @@ export async function loadOpenAtlas(): Promise<Atlas> {
   }));
   const byId = new Map(words.map((w) => [w.id, w]));
   const cache = new Map<string, Entry>();
+  const examplesPromise: Promise<Record<string, Example>> = fetch(url("examples-g4.json"))
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, Example>>) : {}))
+    .catch(() => ({}));
   const pending = new Map<number, Promise<void>>();
 
   const loadChunk = (n: number) => {
@@ -45,7 +48,14 @@ export async function loadOpenAtlas(): Promise<Atlas> {
           if (!r.ok) throw new Error(`词条加载失败（${r.status}）`);
           return r.json() as Promise<Entry[]>;
         })
-        .then((list) => list.forEach((e) => cache.set(e.id, e)))
+        .then(async (list) => {
+          const examples = await examplesPromise;
+          list.forEach((e) => {
+            const example = examples[e.id];
+            if (example && e.ex.length === 0) e.ex = [example];
+            cache.set(e.id, e);
+          });
+        })
         .catch((e) => {
           pending.delete(n);
           throw e;
