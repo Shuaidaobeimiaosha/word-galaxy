@@ -219,7 +219,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     setValue("");
     started.current = null;
     input.current?.focus();
-    if (mode === "dictation") void play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent);\n    if (mode === "spell") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
+    if (mode === "dictation") void play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent);
+    if (mode === "spell") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
     if ((mode === "word") && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopAudio(), []);
@@ -247,7 +248,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     if (i + 1 >= entries.length) {
       setDone(true);
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
-      const typingMode = mode as "word" | "sentence" | "dictation";
+      const typingMode = mode as "word" | "sentence" | "dictation" | "spell";
       store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
