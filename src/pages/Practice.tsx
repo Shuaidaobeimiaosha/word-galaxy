@@ -246,7 +246,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     if (i + 1 >= entries.length) {
       setDone(true);
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
-      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
+      const typingMode = mode as "word" | "sentence" | "dictation";
+      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
 
