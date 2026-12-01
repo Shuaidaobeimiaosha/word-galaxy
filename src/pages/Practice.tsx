@@ -7,7 +7,7 @@ import { play, stopAudio } from "../lib/audio";
 import { cue } from "../lib/sound";
 import { hashSeed } from "../lib/text";
 import { clean, correctCharacterCount, practiceBatch, same, typingDelta, typingMetrics } from "../lib/typing";
-import { store, useStore } from "../store/store";
+import { recordMistakeAnswer, store, useStore } from "../store/store";
 import { AmbiencePicker } from "../ui/Ambience";
 import { Illustration } from "../ui/Illustration";
 
@@ -42,7 +42,7 @@ export function Practice() {
       .sort((a, b) => (b[1].last ?? 0) - (a[1].last ?? 0))
       .map(([id]) => id);
     const ids =
-      source === "recent" ? learned : source === "mistakes" ? progress.mistakes : source === "saved" ? progress.bookmarks : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
+      source === "recent" ? learned : source === "mistakes" ? progress.mistakes.filter((id) => progress.mistakeStats[id]?.status !== "mastered") : source === "saved" ? progress.bookmarks : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
     return ids.filter((id) => atlas.byId.has(id));
   }, [atlas, progress.cards, progress.mistakes, progress.bookmarks, source, startLevel]);
 
@@ -127,6 +127,8 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
   const [chosen, setChosen] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+  const startedAt = useRef(Date.now());
+  const recorded = useRef(false);
   const entry = entries[i];
   const ref = atlas.byId.get(entry.id)!;
   const options = useMemo(() => distractors(atlas, ref, "listen", hashSeed(entry.id + String(i))).map((id) => atlas.byId.get(id)!).filter(Boolean), [atlas, entry.id, i]);
@@ -137,14 +139,21 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
     return () => stopAudio();
   }, [entry, atlas, settings.accent]);
 
+  useEffect(() => {
+    if (!done || recorded.current) return;
+    recorded.current = true;
+    store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "listen", items: entries.length, correct: score, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
+  }, [done, entries.length, score]);
+
   const choose = (id: string) => {
     if (chosen) return;
     setChosen(id);
     if (id === entry.id) {
+      store.progress((p) => recordMistakeAnswer(p, entry.id, true));
       setScore((s) => s + 1);
       if (settings.sfx) void cue("correct");
     } else {
-      store.progress((p) => ({ ...p, mistakes: [entry.id, ...p.mistakes.filter((x) => x !== entry.id)].slice(0, 300) }));
+      store.progress((p) => recordMistakeAnswer(p, entry.id, false));
       if (settings.sfx) void cue("wrong");
     }
   };
@@ -210,7 +219,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const [i, setI] = useState(0);
   const [value, setValue] = useState("");
   // Running totals live in a ref so every keystroke is counted exactly once.
-  const totalsRef = useRef({ typed: 0, correct: 0, accepted: 0, ms: 0 });
+  const totalsRef = useRef({ typed: 0, correct: 0, accepted: 0, ms: 0, solved: 0 });
   const [totals, setTotals] = useState(totalsRef.current);
   const [done, setDone] = useState(false);
   const started = useRef<number | null>(null);
@@ -243,8 +252,9 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     const correct = same(next.trimEnd(), target);
     itemFinished.current = true;
     if (!correct) {
-      store.progress((p) => ({ ...p, mistakes: [e.id, ...p.mistakes.filter((x) => x !== e.id)].slice(0, 300) }));
+      store.progress((p) => recordMistakeAnswer(p, e.id, false));
     }
+    if (correct) store.progress((p) => recordMistakeAnswer(p, e.id, true));
     finishItem(next, correct);
   };
 
@@ -253,14 +263,14 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     const accepted = correct ? correctCharacterCount(final, target) : 0;
     if (settings.sfx && correct) void cue("correct");
     const t = totalsRef.current;
-    const nt = { ...t, accepted: t.accepted + accepted, ms: t.ms + ms };
+    const nt = { ...t, accepted: t.accepted + accepted, ms: t.ms + ms, solved: t.solved + (correct ? 1 : 0) };
     totalsRef.current = nt;
     setTotals(nt);
     if (i + 1 >= entries.length) {
       setDone(true);
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
       const typingMode = mode as "word" | "sentence" | "dictation" | "spell";
-      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
+      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500), practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: typingMode, items: entries.length, correct: nt.solved, duration: Math.max(0, Math.round(nt.ms / 1000)) }].slice(-1000) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
 
