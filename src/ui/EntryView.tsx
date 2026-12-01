@@ -28,7 +28,8 @@ export function Pronounce({ entry, refw }: { entry: Entry; refw: WordRef | Entry
   const items: ["uk" | "us", string, string][] = both
     ? [["uk", "英", entry.uk], ["us", "美", entry.us]]
     : [[accent, accent === "uk" ? "英" : "美", entry.uk || entry.us]];
-  if (!both && items[0][2] === "") return null;
+  const hasCurriculum = "curriculum" in refw && !!refw.curriculum?.length;
+  if (!both && items[0][2] === "" && !hasCurriculum) return null;
   return (
     <div className="pron">
       {(accent === "us" ? [...items].reverse() : items).map(([acc, label, ipa]) => (
@@ -76,6 +77,7 @@ export function EntryView({ entry, mode = "detail", eager = true }: { entry: Ent
           <div className="entry-tags">
             <span className={`chip chip-level lv-${entry.cefr}`}>{entry.cefr}</span>
             {topic && <span className="chip">{topic[1]}</span>}
+            {ref?.curriculum?.[0] && <span className="chip">{ref.curriculum[0].grade}年级{ref.curriculum[0].term}册 · {ref.curriculum[0].name}</span>}
             {status && <span className={`chip chip-status ${status === "已掌握" ? "is-done" : ""}`}>{status}</span>}
           </div>
           {mode === "detail" && (

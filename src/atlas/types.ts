@@ -1,7 +1,9 @@
 export type Accent = "uk" | "us";
 
-/** Compact row from atlas/index.json: [id, word, zh, ipa, cefr, topic, media]. */
-export type IndexRow = [string, string, string, string, number, number, number];
+export interface CurriculumRef { grade: number; term: "上" | "下"; unitId: string; name: string }
+
+/** Compact row from atlas/index.json, with optional PEP unit references. */
+export type IndexRow = [string, string, string, string, number, number, number, CurriculumRef[]?];
 
 export interface Sense {
   pos: string;
@@ -48,6 +50,7 @@ export interface WordRef {
   media: number;
   /** Position in the learning path. */
   order: number;
+  curriculum?: CurriculumRef[];
 }
 
 export interface Atlas {
