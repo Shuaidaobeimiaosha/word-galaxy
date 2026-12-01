@@ -5,11 +5,13 @@ import { useAtlas } from "../atlas/context";
 import type { WordRef } from "../atlas/types";
 import { morphFrom } from "../lib/motion";
 import { go, openWord, type Route } from "../lib/router";
+import { buildSession } from "../store/session";
 import { isMastered } from "../store/srs";
-import { useStore } from "../store/store";
+import { dayKey, store, useStore } from "../store/store";
 import { Illustration } from "../ui/Illustration";
 import { searchAtlas } from "../ui/Palette";
 import { Speak } from "../ui/Speak";
+import { toast } from "../ui/Toast";
 
 type Status = "all" | "new" | "learning" | "mastered" | "saved";
 const STATUS: [Status, string][] = [
@@ -36,8 +38,10 @@ export function AtlasPage({
   route: Extract<Route, { page: "atlas" }>;
 }) {
   const atlas = useAtlas();
-  const cards = useStore((s) => s.progress.cards);
-  const bookmarks = useStore((s) => s.progress.bookmarks);
+  const progress = useStore((s) => s.progress);
+  const cards = progress.cards;
+  const bookmarks = progress.bookmarks;
+  const settings = useStore((s) => s.settings);
   const [q, setQ] = useState(route.q ?? "");
   const [status, setStatus] = useState<Status>("all");
   const [grade, setGrade] = useState<number | null>(null);
@@ -107,6 +111,29 @@ export function AtlasPage({
 
   const setFilter = (patch: Partial<Extract<Route, { page: "atlas" }>>) =>
     go({ page: "atlas", topic, level, view: route.view, ...patch }, null, true);
+
+  // Turn the current PEP grade/book/unit filter into a short guided lesson.
+  // Only unseen words and reviews that are due are included.
+  const remainingNew = Math.max(0, settings.dailyNew - (progress.days[dayKey()]?.n ?? 0));
+  const dueInScope = list.filter((w) => cards[w.id] && cards[w.id].due <= Date.now()).slice(0, 120);
+  const freshInScope = list.filter((w) => !cards[w.id]).slice(0, remainingNew);
+  const studyIds = [...dueInScope, ...freshInScope].map((w) => w.id);
+  const hasCurriculumScope = grade !== null || term !== null || unit !== null;
+
+  const startCurriculumLesson = () => {
+    if (progress.session && !progress.session.finished) {
+      toast("你还有一段未完成的学习旅程，先继续完成它吧。", "info");
+      return;
+    }
+    if (!studyIds.length) {
+      toast("当前范围暂时没有新词或到期复习，换个单元试试。", "info");
+      return;
+    }
+    const session = buildSession(atlas, progress, settings, { ids: studyIds });
+    if (!session.steps.length) return;
+    store.progress((p) => ({ ...p, session }));
+    go({ page: "learn" });
+  };
 
   return (
     <div className={`page atlas ${view === "galaxy" ? "is-galaxy" : ""}`}>
@@ -216,6 +243,11 @@ export function AtlasPage({
               ? "搜索一个词，星图会带你飞过去"
               : `${list.length.toLocaleString()} 个结果`}
           </span>
+          {view !== "galaxy" && hasCurriculumScope && (
+            <button className="btn btn-primary" onClick={startCurriculumLesson} disabled={!studyIds.length}>
+              <Sparkles size={17} /> {unit ? "开始本单元学习" : "学习当前范围"} · {studyIds.length}
+            </button>
+          )}
           <div
             className="segmented segmented-icons"
             role="group"
