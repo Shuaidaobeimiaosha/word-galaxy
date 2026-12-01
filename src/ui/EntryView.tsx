@@ -59,7 +59,6 @@ export function EntryView({ entry, mode = "detail", eager = true }: { entry: Ent
   const accent = useStore((s) => s.settings.accent);
   const topicIdx = atlas.topics.findIndex((t) => t[0] === entry.topic);
   const topic = atlas.topics[topicIdx];
-  const exUrls = [atlas.audio(entry, "ex"), atlas.audio(entry, "ex2")];
   const famLinks = entry.fam.map((f) => {
     const w = f.replace(/\s*\(.*\)\s*$/, "").trim().toLowerCase();
     const hit = atlas.words.find((x) => x.word.toLowerCase() === w);
@@ -126,7 +125,7 @@ export function EntryView({ entry, mode = "detail", eager = true }: { entry: Ent
                   {entry.ex.length > 1 && <span className={`ex-tag ${i ? "is-ielts" : ""}`}>{i ? "拓展句" : "日常"}</span>}
                   <p className="ex-en" lang="en">
                     <Highlight text={x.en} word={entry.w} />
-                    <Speak url={exUrls[i] ?? null} text={x.en} accent={i === 1 && exUrls[1] ? "us" : accent} size="sm" className="ex-speak" />
+                    <Speak url={null} text={x.en} accent={accent} size="sm" className="ex-speak" />
                   </p>
                   <p className="ex-zh">{x.zh}</p>
                 </li>
