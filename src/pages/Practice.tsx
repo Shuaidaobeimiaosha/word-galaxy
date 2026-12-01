@@ -303,12 +303,12 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
         )}
         {(mode === "dictation" || mode === "sentence" || mode === "spell") && (
           <p className="typing-zh">
-            {mode === "dictation" && (
-              <button className="link" onClick={() => play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent)}>
+            {(mode === "dictation" || mode === "spell") && (
+              <button className="link" onClick={() => mode === "spell" ? play(atlas.audio(e, settings.accent), e.w, settings.accent) : play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent)}>
                 再听一遍
               </button>
             )}
-            {e.ex[0].zh}
+            {mode === "spell" ? e.senses.map((s) => s.zh).join("；") : e.ex[0].zh}
           </p>
         )}
         <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" || mode === "spell" ? "is-hidden" : ""}`} lang="en" aria-hidden="true">
