@@ -47,7 +47,7 @@ export function Practice() {
 
   const start = async () => {
     const ids = practiceBatch(pool, hashSeed(String(Date.now())));
-    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || e.ex.length > 0));
+    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || e.ex.length > 0));
     if (!entries.length) return;
     if (mode === "listen") setListenRound({ entries, key: Date.now() });
     else setRound({ entries, key: Date.now() });
@@ -56,7 +56,7 @@ export function Practice() {
   if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} />;
   if (round && mode !== "listen") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
 
-  const best = progress.typing.filter((t) => t.mode === mode).reduce((m, t) => Math.max(m, t.wpm), 0);
+  const best = mode === "listen" ? 0 : progress.typing.filter((t) => t.mode === mode).reduce((m, t) => Math.max(m, t.wpm), 0);
   return (
     <div className="page practice">
       <header className="page-head">
