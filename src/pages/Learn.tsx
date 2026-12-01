@@ -149,15 +149,13 @@ type RecognitionWindow = Window & {
 /** Browser-native read-along; the app does not record or store microphone audio. */
 function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
   const atlas = useAtlas();
-  const [mode, setMode] = useState<"word" | "sentence">("word");
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
   const [message, setMessage] = useState("");
   const [score, setScore] = useState<number | null>(null);
   const sfx = useStore((s) => s.settings.sfx);
   const recognition = useRef<RecognitionLike | null>(null);
-  const sentence = entry.ex[0]?.en ?? "";
-  const target = mode === "sentence" && sentence ? sentence : entry.w;
+  const target = entry.w;
   const SpeechRecognition = typeof window !== "undefined"
     ? (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition
     : undefined;
@@ -174,6 +172,8 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
 
   const start = () => {
     if (!SpeechRecognition || listening) return;
+    // Stop any word/example playback before opening the microphone.
+    stopAudio();
     // Unlock Web Audio during the microphone button gesture, before recognition returns asynchronously.
     if (sfx) primeCues();
     recognition.current?.stop();
@@ -232,30 +232,18 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
     }
   };
 
-  const changeMode = (next: "word" | "sentence") => {
-    if (listening) stop();
-    setMode(next);
-    setHeard("");
-    setScore(null);
-    setMessage("");
-  };
-
   return (
-    <section className="read-along" aria-label="跟读练习">
+    <section className="read-along" aria-label="单词跟读练习">
       <div className="read-along-head">
         <div>
           <p className="eyebrow">SPEAK ALOUD</p>
-          <h3>跟着读一读</h3>
+          <h3>单词跟读</h3>
         </div>
-        <span className="read-along-hint">先听，再开口</span>
-      </div>
-      <div className="read-along-tabs" role="group" aria-label="选择跟读内容">
-        <button type="button" className={mode === "word" ? "is-on" : ""} aria-pressed={mode === "word"} onClick={() => changeMode("word")}>单词</button>
-        <button type="button" className={mode === "sentence" ? "is-on" : ""} aria-pressed={mode === "sentence"} disabled={!sentence} onClick={() => changeMode("sentence")}>例句</button>
+        <span className="read-along-hint">先听单词，再开口</span>
       </div>
       <div className="read-along-target" lang="en">{target}</div>
       <div className="read-along-controls">
-        <Speak url={atlas.audio(entry, mode === "sentence" ? "ex" : accent)} text={target} accent={accent} label="听标准发音" />
+        <Speak url={atlas.audio(entry, accent)} text={target} accent={accent} label="听标准发音" />
         {SpeechRecognition ? (
           <button type="button" className={`btn ${listening ? "btn-terra" : "btn-ghost"}`} onClick={listening ? stop : start} aria-pressed={listening}>
             {listening ? <MicOff size={17} /> : <Mic size={17} />} {listening ? "停止" : "我来跟读"}
