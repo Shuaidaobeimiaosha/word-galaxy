@@ -72,6 +72,27 @@ export function preloadFiles(files: string[]) {
   files.forEach((f) => void load(f));
 }
 
+/** Play a short, self-contained score sound without depending on a remote MP3. */
+export function scoreCue(highScore: boolean) {
+  const c = audio();
+  if (!c || !master) return;
+  const notes = highScore ? [659.25, 783.99, 987.77] : [587.33, 739.99];
+  const startAt = c.currentTime + 0.015;
+  notes.forEach((frequency, index) => {
+    const oscillator = c.createOscillator();
+    const gain = c.createGain();
+    const at = startAt + index * 0.105;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, at);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(highScore ? 0.16 : 0.12, at + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    oscillator.connect(gain).connect(master!);
+    oscillator.start(at);
+    oscillator.stop(at + 0.24);
+  });
+}
+
 /** Play any file from the sound folder; call from a user gesture so audio is allowed. */
 export async function playFile(file: string, gain = 0.6, delay = 0) {
   const c = audio();
