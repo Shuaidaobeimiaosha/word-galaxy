@@ -105,7 +105,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
           <ul className="mistake-list">
             {mistakeWords.map((word) => (
               <li key={word.id}>
-                <a className="mistake-word" href={`#/w/${encodeURIComponent(word.id)}`}>
+                <a className="mistake-word" href={`#/me?w=${encodeURIComponent(word.id)}`}>
                   <b lang="en">{word.word}</b>
                   <span>{word.zh}</span>
                 </a>
