@@ -4125,3 +4125,89 @@ a:hover .mark-needle,
 .streak-panel .mini-stats div:first-child dd {
   color: var(--ochre);
 }
+
+
+/* ---------- read-along practice ---------- */
+.read-along {
+  margin: 10px 0 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--card-2);
+}
+.read-along-head,
+.read-along-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.read-along-head h3 {
+  margin-top: 4px;
+  font: 600 20px/1.2 var(--serif);
+}
+.read-along-hint,
+.read-along-privacy,
+.read-along-unsupported {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.read-along-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+.read-along-tabs button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.read-along-tabs button.is-on {
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+.read-along-tabs button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.read-along-target {
+  margin: 14px 0;
+  color: var(--ink);
+  font: 500 clamp(20px, 3vw, 26px)/1.45 var(--serif);
+  overflow-wrap: anywhere;
+}
+.read-along-controls {
+  justify-content: flex-start;
+}
+.read-along-controls .speak {
+  min-height: 42px;
+}
+.read-along-heard,
+.read-along-message {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.read-along-message {
+  color: var(--sage-ink);
+  font-weight: 600;
+}
+.read-along-privacy {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 520px) {
+  .read-along { padding: 16px; }
+  .read-along-controls { align-items: stretch; }
+}
