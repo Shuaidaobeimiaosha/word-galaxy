@@ -148,6 +148,7 @@ type RecognitionWindow = Window & {
 
 /** Browser-native read-along. Audio is processed by the browser and is not uploaded by this app. */
 function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
+  const atlas = useAtlas();
   const [mode, setMode] = useState<"word" | "sentence">("word");
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
@@ -210,7 +211,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
       </div>
       <div className="read-along-target" lang="en">{target}</div>
       <div className="read-along-controls">
-        <Speak url={mode === "sentence" ? atlasAudio(entry, accent, "ex") : atlasAudio(entry, accent)} text={target} accent={accent} label="听标准发音" />
+        <Speak url={atlas.audio(entry, mode === "sentence" ? "ex" : accent)} text={target} accent={accent} label="听标准发音" />
         {SpeechRecognition ? (
           <button type="button" className={`btn ${listening ? "btn-terra" : "btn-ghost"}`} onClick={listening ? () => recognition.current?.stop() : start}>
             {listening ? <MicOff size={17} /> : <Mic size={17} />} {listening ? "停止" : "我来跟读"}
@@ -224,12 +225,6 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
       <p className="read-along-privacy">语音识别由浏览器提供；词光不会保存或上传录音。识别结果仅供练习参考。</p>
     </section>
   );
-}
-
-function atlasAudio(entry: Entry, accent: "uk" | "us", kind?: "ex"): string | null {
-  const media = entry.media;
-  if (kind === "ex") return media?.ex ?? null;
-  return accent === "uk" ? media?.uk ?? null : media?.us ?? null;
 }
 
 function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: ActiveSession }) {
