@@ -1,0 +1,658 @@
+{
+  "source": "Word Atlas, CC BY 4.0",
+  "scope": "Grade 4 PEP words matched by entry ID; first everyday example only",
+  "examples": {
+    "umbrella": {
+      "en": "We shared an umbrella on the walk home.",
+      "zh": "走路回家时，我们共撑一把伞。"
+    },
+    "fly": {
+      "en": "Small birds fly over our garden every morning.",
+      "zh": "每天早晨都有小鸟飞过我们的花园。"
+    },
+    "cold": {
+      "en": "My hands were cold, so I put on gloves.",
+      "zh": "我的手很冷，于是戴上了手套。"
+    },
+    "trousers": {
+      "en": "These trousers are too long, so I need them shortened.",
+      "zh": "这条裤子太长了，我需要把它改短。"
+    },
+    "farmer": {
+      "en": "The farmer feeds her chickens before the sun rises.",
+      "zh": "这位农民在日出前给她的鸡喂食。"
+    },
+    "shoe": {
+      "en": "There was a small stone inside my shoe.",
+      "zh": "我的鞋里有一颗小石子。"
+    },
+    "basketball": {
+      "en": "We play basketball at the park after school.",
+      "zh": "放学后，我们在公园打篮球。"
+    },
+    "desk": {
+      "en": "I keep my pencils in the top desk drawer.",
+      "zh": "我把铅笔放在书桌最上面的抽屉里。"
+    },
+    "tell": {
+      "en": "Please tell me what happened at school today.",
+      "zh": "请告诉我今天在学校发生了什么。"
+    },
+    "there": {
+      "en": "Leave your muddy boots there, beside the back door.",
+      "zh": "把你沾满泥的靴子放在那儿，就在后门旁边。"
+    },
+    "hot": {
+      "en": "Be careful; the soup is still very hot.",
+      "zh": "小心，汤还很烫。"
+    },
+    "art": {
+      "en": "We spent the afternoon making art with coloured paper.",
+      "zh": "我们花了一下午用彩纸创作艺术作品。"
+    },
+    "shop": {
+      "en": "The little shop near our house sells fresh bread.",
+      "zh": "我们家附近的小店卖新鲜面包。"
+    },
+    "sweater": {
+      "en": "I pulled on a warm sweater before going outside.",
+      "zh": "出门前，我套上了一件暖和的毛衣。"
+    },
+    "tired": {
+      "en": "I felt too tired to cook after the walk.",
+      "zh": "散步后我累得不想做饭。"
+    },
+    "play": {
+      "en": "The children played with wooden blocks on the floor.",
+      "zh": "孩子们在地板上玩木制积木。"
+    },
+    "take": {
+      "en": "Take an umbrella because it might rain this afternoon.",
+      "zh": "带把伞吧，今天下午可能会下雨。"
+    },
+    "make": {
+      "en": "We made a small table from leftover pieces of wood.",
+      "zh": "我们用剩下的木料做了一张小桌子。"
+    },
+    "quiet": {
+      "en": "The house was quiet after the children fell asleep.",
+      "zh": "孩子们睡着后，屋子里安静了下来。"
+    },
+    "nice": {
+      "en": "We had a nice picnic beside the lake.",
+      "zh": "我们在湖边愉快地野餐了一次。"
+    },
+    "cloudy": {
+      "en": "It was cloudy, so we left our sunglasses at home.",
+      "zh": "当时天阴着，所以我们把太阳镜留在了家里。"
+    },
+    "house": {
+      "en": "Their house has a small garden behind the kitchen.",
+      "zh": "他们的房子在厨房后面有一个小花园。"
+    },
+    "film": {
+      "en": "We watched a funny film after dinner yesterday.",
+      "zh": "昨天晚饭后，我们看了一部有趣的电影。"
+    },
+    "garden": {
+      "en": "We picked fresh beans from the garden before lunch.",
+      "zh": "午饭前，我们从菜园里摘了新鲜的豆角。"
+    },
+    "sunny": {
+      "en": "We ate breakfast on the sunny balcony this morning.",
+      "zh": "今天早上，我们在阳光充足的阳台上吃了早餐。"
+    },
+    "snow": {
+      "en": "Fresh snow covered the garden when we woke up.",
+      "zh": "我们醒来时，新下的雪覆盖了花园。"
+    },
+    "glasses": {
+      "en": "I left my glasses beside the bed last night.",
+      "zh": "我昨晚把眼镜落在床边了。"
+    },
+    "plant": {
+      "en": "This little plant needs more sunlight and less water.",
+      "zh": "这株小植物需要更多阳光和更少的水。"
+    },
+    "grass": {
+      "en": "We spread a blanket on the grass beside the river.",
+      "zh": "我们在河边的草地上铺了一条毯子。"
+    },
+    "hair": {
+      "en": "She tied her hair back before making lunch.",
+      "zh": "她做午饭前把头发扎了起来。"
+    },
+    "long": {
+      "en": "Her long scarf nearly touched the wet pavement.",
+      "zh": "她的长围巾差点碰到湿漉漉的人行道。"
+    },
+    "classroom": {
+      "en": "Sunlight filled the classroom as we opened our books.",
+      "zh": "我们打开书本时，阳光洒满了教室。"
+    },
+    "old": {
+      "en": "Our old dog sleeps beside the warm kitchen stove.",
+      "zh": "我们家的老狗睡在温暖的厨房炉子旁。"
+    },
+    "family": {
+      "en": "My family gathers around the kitchen table every Sunday.",
+      "zh": "我的家人每周日都会围坐在厨房的餐桌旁。"
+    },
+    "sleep": {
+      "en": "Our cat likes to sleep beside the warm radiator.",
+      "zh": "我们的猫喜欢睡在温暖的暖气片旁边。"
+    },
+    "table": {
+      "en": "We gathered around the table to share fresh bread.",
+      "zh": "我们围坐在桌边，一起吃新鲜面包。"
+    },
+    "thirty": {
+      "en": "The soup needs another thirty minutes on the stove.",
+      "zh": "这锅汤还需要在炉子上再煮三十分钟。"
+    },
+    "best": {
+      "en": "This bakery makes the best bread in our neighbourhood.",
+      "zh": "这家面包店做的面包是我们街区最好的。"
+    },
+    "spring": {
+      "en": "We plant flowers in the garden every spring.",
+      "zh": "我们每年春天都在花园里种花。"
+    },
+    "door": {
+      "en": "Please close the door before the cat gets out.",
+      "zh": "请关上门，别让猫跑出去。"
+    },
+    "room": {
+      "en": "My room has a desk beside the window.",
+      "zh": "我的房间里，窗边有一张书桌。"
+    },
+    "watch": {
+      "en": "We watched the ducks swimming across the quiet pond.",
+      "zh": "我们看着鸭子游过平静的池塘。"
+    },
+    "newspaper": {
+      "en": "My grandfather reads the newspaper while eating breakfast.",
+      "zh": "我爷爷一边吃早饭一边看报纸。"
+    },
+    "card": {
+      "en": "I tapped my card to pay for the groceries.",
+      "zh": "我刷卡支付了买食品杂货的钱。"
+    },
+    "hospital": {
+      "en": "She works as a nurse at the local hospital.",
+      "zh": "她在当地医院当护士。"
+    },
+    "pig": {
+      "en": "A pink pig was sleeping beside the wooden fence.",
+      "zh": "一头粉色的猪正睡在木栅栏旁。"
+    },
+    "football": {
+      "en": "We play football in the park every Saturday morning.",
+      "zh": "我们每周六早上都在公园踢足球。"
+    },
+    "tomorrow": {
+      "en": "We are meeting at the swimming pool tomorrow morning.",
+      "zh": "我们明天早上在游泳池见面。"
+    },
+    "job": {
+      "en": "My sister found a job at the local library.",
+      "zh": "我姐姐在当地图书馆找到了一份工作。"
+    },
+    "supermarket": {
+      "en": "We stopped at the supermarket to buy milk and rice.",
+      "zh": "我们顺路去超市买了牛奶和大米。"
+    },
+    "kitchen": {
+      "en": "The kitchen smells of fresh bread and roasted vegetables.",
+      "zh": "厨房里飘着新鲜面包和烤蔬菜的香味。"
+    },
+    "animal": {
+      "en": "My sister loves watching animals at the local farm.",
+      "zh": "我妹妹喜欢在当地农场看动物。"
+    },
+    "window": {
+      "en": "Please open the window and let some fresh air in.",
+      "zh": "请打开窗户，让新鲜空气进来。"
+    },
+    "tomato": {
+      "en": "She sliced a ripe tomato for her cheese sandwich.",
+      "zh": "她切了一个熟番茄，放进奶酪三明治里。"
+    },
+    "bus": {
+      "en": "We caught the last bus home after the concert.",
+      "zh": "音乐会结束后，我们赶上了回家的末班公交车。"
+    },
+    "maths": {
+      "en": "We used coloured blocks to practise maths after lunch.",
+      "zh": "午饭后，我们用彩色积木练习数学。"
+    },
+    "floor": {
+      "en": "My keys fell onto the kitchen floor again.",
+      "zh": "我的钥匙又掉到厨房地板上了。"
+    },
+    "farm": {
+      "en": "We bought fresh eggs from a nearby farm.",
+      "zh": "我们从附近的农场买了新鲜鸡蛋。"
+    },
+    "music": {
+      "en": "Soft music drifted through the kitchen while we cooked.",
+      "zh": "我们做饭时，轻柔的音乐在厨房里飘荡。"
+    },
+    "word": {
+      "en": "I looked up the unfamiliar word in a dictionary.",
+      "zh": "我在词典里查了那个不认识的单词。"
+    },
+    "potato": {
+      "en": "I baked a potato and filled it with cheese.",
+      "zh": "我烤了一个土豆，并在里面填上奶酪。"
+    },
+    "library": {
+      "en": "I borrowed three books from the library after school.",
+      "zh": "放学后，我从图书馆借了三本书。"
+    },
+    "bedroom": {
+      "en": "My bedroom gets plenty of sunlight in the morning.",
+      "zh": "我的卧室早晨阳光很充足。"
+    },
+    "clothes": {
+      "en": "Your clean clothes are drying outside in the sunshine.",
+      "zh": "你洗干净的衣服正在外面晒太阳。"
+    },
+    "strong": {
+      "en": "My brother is strong enough to lift this sofa.",
+      "zh": "我哥哥力气很大，能抬起这张沙发。"
+    },
+    "o-clock": {
+      "en": "Please meet me outside the library at three o'clock.",
+      "zh": "请三点整在图书馆外面和我见面。"
+    },
+    "horse": {
+      "en": "The brown horse gently took an apple from my hand.",
+      "zh": "那匹棕色的马轻轻地吃走了我手里的苹果。"
+    },
+    "lunch": {
+      "en": "We ate lunch under a tree beside the river.",
+      "zh": "我们在河边的一棵树下吃了午饭。"
+    },
+    "tall": {
+      "en": "A tall tree shades our garden in the afternoon.",
+      "zh": "下午，一棵高大的树为我们的花园遮阴。"
+    },
+    "also": {
+      "en": "My sister plays tennis and also enjoys swimming.",
+      "zh": "我姐姐打网球，也喜欢游泳。"
+    },
+    "coat": {
+      "en": "Hang your wet coat by the kitchen door.",
+      "zh": "把你的湿外套挂在厨房门边。"
+    },
+    "kind": {
+      "en": "Our kind neighbour brought us soup when we were ill.",
+      "zh": "我们生病时，体贴的邻居给我们送来了汤。"
+    },
+    "why": {
+      "en": "Why are your shoes still wet this morning?",
+      "zh": "为什么你的鞋今天早上还是湿的？"
+    },
+    "hat": {
+      "en": "I grabbed my hat before stepping into the sunshine.",
+      "zh": "走到阳光下之前，我拿起了帽子。"
+    },
+    "worker": {
+      "en": "A worker in orange overalls repaired the broken fence.",
+      "zh": "一名穿橙色工作服的工人修好了破损的围栏。"
+    },
+    "rainy": {
+      "en": "We stayed indoors and baked bread on that rainy afternoon.",
+      "zh": "那个下雨的下午，我们待在室内烤面包。"
+    },
+    "skirt": {
+      "en": "Her blue skirt swayed as she walked upstairs.",
+      "zh": "她上楼时，蓝色裙子轻轻摆动。"
+    },
+    "pretty": {
+      "en": "We found a pretty cottage beside a quiet stream.",
+      "zh": "我们在一条安静的小溪边发现了一座漂亮的小屋。"
+    },
+    "too": {
+      "en": "This soup is too hot to eat now.",
+      "zh": "这汤现在太烫，还不能喝。"
+    },
+    "sock": {
+      "en": "One blue sock was hiding under the bed.",
+      "zh": "一只蓝袜子藏在床底下。"
+    },
+    "bad": {
+      "en": "The soup tasted so bad that I stopped eating.",
+      "zh": "这汤太难喝了，我便不再喝了。"
+    },
+    "stop": {
+      "en": "We stopped walking when the rain became heavier.",
+      "zh": "雨越下越大，我们便停下了脚步。"
+    },
+    "jacket": {
+      "en": "I grabbed my jacket before stepping into the cold.",
+      "zh": "我抓起外套，才走进寒冷的室外。"
+    },
+    "winter": {
+      "en": "We wear thick coats when winter brings cold winds.",
+      "zh": "冬天寒风来袭时，我们会穿上厚外套。"
+    },
+    "doctor": {
+      "en": "The doctor listened carefully as I described my symptoms.",
+      "zh": "我描述症状时，医生认真地听着。"
+    },
+    "pair": {
+      "en": "I left my favourite pair of gloves on the bus.",
+      "zh": "我把最喜欢的那双手套落在公交车上了。"
+    },
+    "fun": {
+      "en": "We had so much fun building sandcastles together yesterday.",
+      "zh": "昨天我们一起堆沙堡，玩得特别开心。"
+    },
+    "wet": {
+      "en": "My socks got wet when I stepped in a puddle.",
+      "zh": "我踩进水坑，把袜子弄湿了。"
+    },
+    "now": {
+      "en": "We live near the station now, so walking is easy.",
+      "zh": "我们现在住在车站附近，步行过去很方便。"
+    },
+    "game": {
+      "en": "We played a board game after dinner yesterday.",
+      "zh": "昨天晚饭后我们玩了一个桌游。"
+    },
+    "park": {
+      "en": "We shared a picnic under the trees in the park.",
+      "zh": "我们在公园的树下共进了野餐。"
+    },
+    "chinese": {
+      "en": "We shared Chinese dumplings at a small restaurant yesterday.",
+      "zh": "昨天我们在一家小餐馆一起吃了中式饺子。"
+    },
+    "street": {
+      "en": "We crossed the street to reach the bakery.",
+      "zh": "我们穿过街道来到面包店。"
+    },
+    "warm": {
+      "en": "This thick blanket keeps me warm on chilly evenings.",
+      "zh": "这条厚毯子让我在凉飕飕的夜晚保持暖和。"
+    },
+    "eat": {
+      "en": "We usually eat breakfast together before leaving the house.",
+      "zh": "我们通常一起吃完早饭再出门。"
+    },
+    "carrot": {
+      "en": "She sliced a carrot and added it to the soup.",
+      "zh": "她把一根胡萝卜切片，放进汤里。"
+    },
+    "near": {
+      "en": "We found a quiet café near the station.",
+      "zh": "我们在车站附近找到了一家安静的咖啡馆。"
+    },
+    "just": {
+      "en": "I need just one more minute to finish packing.",
+      "zh": "我只需要再一分钟就能收拾好行李。"
+    },
+    "sorry": {
+      "en": "I'm sorry I spilled juice on your clean shirt.",
+      "zh": "很抱歉，我把果汁洒在了你的干净衬衫上。"
+    },
+    "healthy": {
+      "en": "Our cat stays healthy with regular exercise and checkups.",
+      "zh": "我们家的猫通过经常运动和定期检查保持健康。"
+    },
+    "walk": {
+      "en": "We walk to the bakery every Sunday morning.",
+      "zh": "我们每个星期天早上都步行去面包店。"
+    },
+    "run": {
+      "en": "We ran through the park before breakfast today.",
+      "zh": "今天早饭前，我们跑步穿过了公园。"
+    },
+    "light": {
+      "en": "Warm light came through the curtains into our bedroom.",
+      "zh": "温暖的光线透过窗帘照进了我们的卧室。"
+    },
+    "first": {
+      "en": "This is my first visit to the seaside.",
+      "zh": "这是我第一次到海边来。"
+    },
+    "expensive": {
+      "en": "These boots are too expensive for my budget.",
+      "zh": "这双靴子太贵，超出了我的预算。"
+    },
+    "busy": {
+      "en": "I am busy making soup for dinner right now.",
+      "zh": "我现在正忙着做晚餐要喝的汤。"
+    },
+    "these": {
+      "en": "These strawberries smell lovely, so let's buy a basket.",
+      "zh": "这些草莓闻起来很香，我们买一篮吧。"
+    },
+    "favourite": {
+      "en": "This little bakery sells my favourite kind of bread.",
+      "zh": "这家小面包店卖我最喜欢的那种面包。"
+    },
+    "blackboard": {
+      "en": "Our teacher drew a huge circle on the blackboard.",
+      "zh": "老师在黑板上画了一个大圆圈。"
+    },
+    "chair": {
+      "en": "She pulled a chair closer to the window.",
+      "zh": "她把一把椅子拉到离窗户更近的地方。"
+    },
+    "cool": {
+      "en": "A cool breeze drifted through the open kitchen window.",
+      "zh": "一阵凉爽的微风从敞开的厨房窗户吹了进来。"
+    },
+    "forty": {
+      "en": "We waited forty minutes before the bus finally arrived.",
+      "zh": "我们等了四十分钟，公交车才终于到。"
+    },
+    "size": {
+      "en": "This suitcase is just the right size for weekends.",
+      "zh": "这个行李箱的大小正适合周末出行。"
+    },
+    "sport": {
+      "en": "Swimming is the only sport my sister really enjoys.",
+      "zh": "游泳是我姐姐唯一真正喜欢的运动。"
+    },
+    "cow": {
+      "en": "A brown cow stood quietly beside the farm gate.",
+      "zh": "一头棕色母牛静静地站在农场门旁。"
+    },
+    "class": {
+      "en": "Our class is learning how to grow vegetables.",
+      "zh": "我们班正在学习如何种蔬菜。"
+    },
+    "together": {
+      "en": "We cooked dinner together and shared stories about our day.",
+      "zh": "我们一起做晚饭，分享各自一天的见闻。"
+    },
+    "autumn": {
+      "en": "We collect fallen leaves in the park every autumn.",
+      "zh": "我们每年秋天都在公园里收集落叶。"
+    },
+    "her": {
+      "en": "I called her after lunch to arrange a walk.",
+      "zh": "午饭后我给她打了电话，约好一起散步。"
+    },
+    "place": {
+      "en": "This shady spot is a lovely place for a picnic.",
+      "zh": "这处阴凉的地方很适合野餐。"
+    },
+    "dress": {
+      "en": "She wore a blue dress to her sister's party.",
+      "zh": "她穿了一条蓝色连衣裙去参加姐姐的聚会。"
+    },
+    "breakfast": {
+      "en": "I usually have breakfast before taking the bus.",
+      "zh": "我通常吃完早餐再去坐公交车。"
+    },
+    "short": {
+      "en": "We took a short walk before dinner tonight.",
+      "zh": "今晚晚饭前，我们散了一小会儿步。"
+    },
+    "wear": {
+      "en": "I always wear thick socks when the floor feels cold.",
+      "zh": "地板凉的时候，我总会穿上厚袜子。"
+    },
+    "homework": {
+      "en": "I finished my homework before dinner and went outside.",
+      "zh": "我在晚饭前做完了作业，然后出门了。"
+    },
+    "everyone": {
+      "en": "Everyone brought a dish to share at the picnic.",
+      "zh": "每个人都带了一道菜，在野餐时一起分享。"
+    },
+    "speak": {
+      "en": "Could I speak to you after the lesson?",
+      "zh": "下课后我能和你谈谈吗？"
+    },
+    "read": {
+      "en": "I read a few pages before bed every night.",
+      "zh": "我每天晚上睡前都会读几页书。"
+    },
+    "pants": {
+      "en": "These pants have deep pockets for my keys.",
+      "zh": "这条裤子的口袋很深，可以装我的钥匙。"
+    },
+    "more": {
+      "en": "Could you add more rice to my bowl, please?",
+      "zh": "请再给我的碗里添点米饭，好吗？"
+    },
+    "toilet": {
+      "en": "The toilet upstairs keeps making a strange dripping sound.",
+      "zh": "楼上的马桶一直发出奇怪的滴水声。"
+    },
+    "wall": {
+      "en": "We hung a colourful painting on the kitchen wall.",
+      "zh": "我们在厨房墙上挂了一幅色彩鲜艳的画。"
+    },
+    "fruit": {
+      "en": "She packed fresh fruit in my lunch box.",
+      "zh": "她在我的午餐盒里放了新鲜水果。"
+    },
+    "over": {
+      "en": "A small bird flew over the garden wall.",
+      "zh": "一只小鸟飞过了花园的围墙。"
+    },
+    "vegetable": {
+      "en": "We bought fresh vegetables at the market this morning.",
+      "zh": "我们今天早上在市场买了新鲜蔬菜。"
+    },
+    "many": {
+      "en": "How many apples do we need for the pie?",
+      "zh": "做这个派需要多少个苹果？"
+    },
+    "cook": {
+      "en": "I usually cook vegetable soup when the weather turns cold.",
+      "zh": "天气变冷时，我通常会煮蔬菜汤。"
+    },
+    "travel": {
+      "en": "We usually travel by train to visit our grandparents.",
+      "zh": "我们通常坐火车去看望祖父母。"
+    },
+    "weather": {
+      "en": "The weather turned sunny just before our picnic.",
+      "zh": "就在我们野餐前，天气转晴了。"
+    },
+    "shirt": {
+      "en": "He ironed his blue shirt before the interview.",
+      "zh": "他在面试前熨好了自己的蓝衬衫。"
+    },
+    "cheap": {
+      "en": "We found a cheap café near the train station.",
+      "zh": "我们在火车站附近找到了一家价格实惠的咖啡馆。"
+    },
+    "rain": {
+      "en": "Heavy rain kept us inside for the whole afternoon.",
+      "zh": "大雨让我们整个下午都待在屋里。"
+    },
+    "both": {
+      "en": "Both windows were open, letting in the cool breeze.",
+      "zh": "两扇窗户都开着，凉风吹了进来。"
+    },
+    "trip": {
+      "en": "Our weekend trip to the coast was wonderfully relaxing.",
+      "zh": "我们周末的海滨之旅让人十分放松。"
+    },
+    "driver": {
+      "en": "The bus driver waited while I found my ticket.",
+      "zh": "公交车司机等着我找到车票。"
+    },
+    "late": {
+      "en": "I was late because my bicycle had a flat tyre.",
+      "zh": "我迟到了，因为我的自行车轮胎没气了。"
+    },
+    "summer": {
+      "en": "We often eat outside during the long summer evenings.",
+      "zh": "夏天傍晚很长，我们常在户外吃饭。"
+    },
+    "sheep": {
+      "en": "Several sheep were resting under a tree near the farm.",
+      "zh": "几只绵羊正在农场附近的一棵树下休息。"
+    },
+    "always": {
+      "en": "My neighbour always waves when she sees me.",
+      "zh": "我的邻居每次看见我都会挥手。"
+    },
+    "clean": {
+      "en": "There are clean towels on the shelf beside you.",
+      "zh": "你旁边的架子上有干净的毛巾。"
+    },
+    "dollar": {
+      "en": "I paid one dollar for this small notebook.",
+      "zh": "我花了一美元买这本小笔记本。"
+    },
+    "time": {
+      "en": "We still have time for a walk before dinner.",
+      "zh": "晚饭前我们还有时间散步。"
+    },
+    "change": {
+      "en": "We changed our plans when the rain started falling.",
+      "zh": "开始下雨时，我们改变了计划。"
+    },
+    "ready": {
+      "en": "Dinner is ready, so please bring your plate.",
+      "zh": "晚饭好了，请把你的盘子拿来。"
+    },
+    "dinner": {
+      "en": "Dinner is ready, so please bring the plates.",
+      "zh": "晚饭做好了，请把盘子拿来。"
+    },
+    "afternoon": {
+      "en": "We spent the afternoon baking bread in the kitchen.",
+      "zh": "我们整个下午都在厨房里烤面包。"
+    },
+    "nurse": {
+      "en": "The nurse gently wrapped a bandage around my wrist.",
+      "zh": "护士轻轻地用绷带包住我的手腕。"
+    },
+    "fan": {
+      "en": "As a football fan, I rarely miss a match.",
+      "zh": "作为一名足球迷，我几乎不错过任何一场比赛。"
+    },
+    "field": {
+      "en": "We watched sheep grazing in the field behind our cottage.",
+      "zh": "我们看着羊群在小屋后面的牧场上吃草。"
+    },
+    "firefighter": {
+      "en": "The firefighter showed us how to use the hose.",
+      "zh": "那位消防员向我们演示了如何使用消防水带。"
+    },
+    "glove": {
+      "en": "I found my missing glove under the kitchen chair.",
+      "zh": "我在厨房椅子下面找到了丢失的那只手套。"
+    },
+    "rule": {
+      "en": "Our main rule is to leave muddy shoes outside.",
+      "zh": "我们最主要的规矩是把沾泥的鞋子留在外面。"
+    },
+    "goat": {
+      "en": "A curious goat poked its head through the fence.",
+      "zh": "一只好奇的山羊把头探出了围栏。"
+    }
+  }
+}
