@@ -21,8 +21,8 @@ export function About() {
             <a className="btn btn-primary" href={REPO_URL} target="_blank" rel="noreferrer">
               <Github size={18} /> 在 GitHub 上查看
             </a>
-            <a className="btn btn-ghost" href={`${REPO_URL}/tree/main/data`} target="_blank" rel="noreferrer">
-              <Database size={18} /> 下载词库 JSON / CSV
+            <a className="btn btn-ghost" href="https://github.com/designfuchen/word-atlas/tree/main/data" target="_blank" rel="noreferrer">
+              <Database size={18} /> 查看上游开放词库
             </a>
           </div>
         </div>
