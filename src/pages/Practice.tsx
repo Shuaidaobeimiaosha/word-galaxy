@@ -143,7 +143,10 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
     if (id === entry.id) {
       setScore((s) => s + 1);
       if (settings.sfx) void cue("correct");
-    } else if (settings.sfx) void cue("wrong");
+    } else {
+      store.progress((p) => ({ ...p, mistakes: [entry.id, ...p.mistakes.filter((x) => x !== entry.id)].slice(0, 300) }));
+      if (settings.sfx) void cue("wrong");
+    }
   };
   const next = () => {
     if (i + 1 >= entries.length) setDone(true);
@@ -229,6 +232,9 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     if (done) return;
     if (started.current === null && next) started.current = performance.now();
     const d = typingDelta(value, next, target);
+    if (clean(next).length >= clean(target).length && !same(next.trimEnd(), target)) {
+      store.progress((p) => ({ ...p, mistakes: [e.id, ...p.mistakes.filter((x) => x !== e.id)].slice(0, 300) }));
+    }
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
     totalsRef.current = { ...t, typed: t.typed + d.total, correct: t.correct + d.correct };
