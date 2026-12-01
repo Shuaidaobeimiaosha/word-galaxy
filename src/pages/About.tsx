@@ -11,12 +11,12 @@ export function About() {
       <header className="about-hero">
         <img src={`${BASE}brand/og.webp`} alt="" />
         <div>
-          <p className="eyebrow">关于词光</p>
-          <h1 className="display">一词一画，点亮雅思。</h1>
+          <p className="eyebrow">关于 Word Galaxy</p>
+          <h1 className="display">一词一画，探索英语。</h1>
           <p className="lede">
-            词光把雅思阅读 8000 词整理成 {atlas.count.toLocaleString()} 个词条。每个词一幅原创插画，一句日常例句，一句雅思例句，配英美发音、常用搭配和易混提示。学会一个，就在你的星图上点亮一颗星。
+            Word Galaxy 把英语词汇变成一张可以探索的星图。当前体验版包含 {atlas.count.toLocaleString()} 个基础词汇示例，每个词配有插画、中文释义、简单例句和发音。学会一个，就点亮一颗星。
           </p>
-          <p className="lede">它免费、开源、无需注册。代码用 MIT，词库用 CC BY 4.0，谁都可以拿去用。</p>
+          <p className="lede">它面向小学英语学习，学习记录保存在本地设备，无需注册。当前词库仅用于测试，不是人教版 PEP 正式词表。</p>
           <div className="about-actions">
             <a className="btn btn-primary" href={REPO_URL} target="_blank" rel="noreferrer">
               <Github size={18} /> 在 GitHub 上查看
@@ -90,15 +90,15 @@ export function About() {
         <section className="panel">
           <h3 className="eyebrow">内容从哪里来</h3>
           <p className="muted">
-            释义、例句、搭配和提示由大语言模型按统一的词典规范重新撰写；插画由图像模型按统一画风逐词绘制；发音和朗读由 ElevenLabs 合成（英音 Alice，美音 Sarah）。所有内容都经过结构和一致性的自动校验，但没有逐条人工审校。看到错的地方，欢迎在 GitHub 提 Issue，或者直接改数据提 PR。
+            当前测试词条来自 Word Atlas 开源词库，经过 A1 难度筛选，并简化为单一释义和一条日常例句。原始词库由 AI 生成且未逐条人工审校，因此仅作交互测试。后续将以人教版 PEP 四年级上下册教材词汇为准，逐单元核对并替换。
           </p>
-          <p className="muted">词光不是官方雅思词表，也不承诺提分。它只想把背单词这件事，做得好看一点、扎实一点。</p>
+          <p className="muted">当前版本不是官方教材词库。我们希望把英语学习做得更直观、更轻松，也更适合孩子每天使用。</p>
         </section>
 
         <section className="panel">
           <h3 className="eyebrow">给开发者</h3>
           <p className="muted">
-            <code>data/word-atlas.json</code> 和 <code>.csv</code> 是完整词库；<code>public/atlas</code> 里是网页用的分块数据、插画和音频。拿去做 Anki 牌组、背词小程序、浏览器插件，或者 AI 应用的评测集，署名即可。
+            本项目基于 Word Atlas 开源代码改造。当前保留星图、词卡、发音、练习与 FSRS 复习框架，后续将逐步替换为适合四年级的教材词汇与短句。
           </p>
           <a className="link" href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer">
             阅读文档 <ArrowUpRight size={14} />
@@ -106,7 +106,7 @@ export function About() {
         </section>
       </div>
       <p className="colophon">
-        <Heart size={14} /> 做给每一个在背单词的人。
+        <Heart size={14} /> 做给每一个好奇世界的探索者。
       </p>
     </div>
   );
