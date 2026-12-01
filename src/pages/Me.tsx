@@ -188,6 +188,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
               </li>
             ))}
           </ol>
+          <p className="muted review-method-note">复习间隔由 FSRS 根据每个单词的记忆稳定度和答题表现动态调整。到期后，系统优先安排更容易遗忘的词；答错的词先进入短期强化，掌握稳定的词会逐步延长复习间隔。</p>
         </section>
 
         <section className="panel settings">

@@ -1,13 +1,26 @@
 import type { Atlas, WordRef } from "../atlas/types";
 import { MEDIA } from "../atlas/types";
 import { hashSeed, normalize, shuffle } from "../lib/text";
-import { isMastered, review, Rating, type Grade } from "./srs";
+import { isMastered, retrievability, review, Rating, type Grade } from "./srs";
 import { bumpDay, dayKey, store, type ActiveSession, type Progress, type QuizKind, type Settings, type Step } from "./store";
 
-export function dueIds(p: Progress, now = Date.now()) {
+/**
+ * Keep FSRS due dates authoritative, but order overdue review cards by estimated
+ * recall probability: the least retrievable cards are shown first. Short-term
+ * learning/relearning steps stay ahead of long-term review cards.
+ */
+export function dueIds(p: Progress, now = Date.now(), retention = 0.9) {
   return Object.entries(p.cards)
     .filter(([, c]) => c.due <= now)
-    .sort((a, b) => a[1].due - b[1].due)
+    .sort((a, b) => {
+      const aShortTerm = a[1].st !== 2;
+      const bShortTerm = b[1].st !== 2;
+      if (aShortTerm !== bShortTerm) return aShortTerm ? -1 : 1;
+      if (aShortTerm && bShortTerm) return a[1].due - b[1].due;
+      const recallA = retrievability(a[1], now, retention);
+      const recallB = retrievability(b[1], now, retention);
+      return recallA - recallB || b[1].lapses - a[1].lapses || a[1].due - b[1].due;
+    })
     .map(([id]) => id);
 }
 
@@ -31,7 +44,7 @@ export function nextNew(atlas: Atlas, p: Progress, settings: Settings, count: nu
 }
 
 export function todayPlan(atlas: Atlas, p: Progress, s: Settings) {
-  const due = dueIds(p).filter((id) => atlas.byId.has(id));
+  const due = dueIds(p, Date.now(), s.retention).filter((id) => atlas.byId.has(id));
   const newLeft = Math.max(0, s.dailyNew - newToday(p));
   const fresh = nextNew(atlas, p, s, newLeft);
   return { due, fresh, minutes: Math.max(1, Math.round(due.length * 0.25 + fresh.length * 0.9)) };
