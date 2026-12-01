@@ -4,7 +4,7 @@ import { prefetch, useAtlas, useEntry } from "../atlas/context";
 import type { Entry, WordRef } from "../atlas/types";
 import { play, stopAudio } from "../lib/audio";
 import { burst } from "../lib/burst";
-import { cue } from "../lib/sound";
+import { cue, primeCues, scoreCue } from "../lib/sound";
 import { go } from "../lib/router";
 import { gap, normalize } from "../lib/text";
 import { answer, advance, buildSession, gradeFor, sessionStats } from "../store/session";
@@ -154,6 +154,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
   const [heard, setHeard] = useState("");
   const [message, setMessage] = useState("");
   const [score, setScore] = useState<number | null>(null);
+  const sfx = useStore((s) => s.settings.sfx);
   const recognition = useRef<RecognitionLike | null>(null);
   const sentence = entry.ex[0]?.en ?? "";
   const target = mode === "sentence" && sentence ? sentence : entry.w;
@@ -173,6 +174,8 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
 
   const start = () => {
     if (!SpeechRecognition || listening) return;
+    // Unlock Web Audio during the microphone button gesture, before recognition returns asynchronously.
+    if (sfx) primeCues();
     recognition.current?.stop();
     setHeard("");
     setScore(null);
@@ -213,7 +216,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
           : result >= 70
             ? "不错！再听一遍标准发音，试着把每个词读清楚。"
             : "别着急，已经勇敢开口啦。听一遍标准发音，再慢慢试一次。");
-        void cue(result >= 85 ? "complete" : "twinkle");
+        if (sfx) scoreCue(result >= 85);
       };
       instance.onerror = (event) => {
         setListening(false);
