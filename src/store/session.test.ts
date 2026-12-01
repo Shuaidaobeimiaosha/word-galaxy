@@ -29,3 +29,32 @@ test("never offers two distractors that share a meaning", () => {
   const options = distractors(atlas, spring, "meaning", 1);
   assert.ok(!(options.includes(car.id) && options.includes(automobile.id)), "car and automobile share 轿车; only one may appear");
 });
+
+
+test("due reviews put the least retrievable review card first", async () => {
+  const { dueIds } = await import("./session");
+  const { emptyProgress } = await import("./store");
+  const now = Date.UTC(2026, 10, 1);
+  const p = emptyProgress("test");
+  const makeCard = (stability: number, due: number) => ({
+    due, s: stability, d: 5, el: 10, sd: 10, ls: 0, reps: 4, lapses: 0,
+    st: 2 as const, last: now - 10 * 86400000, seen: now - 30 * 86400000,
+  });
+  p.cards = {
+    stable: makeCard(30, now - 86400000),
+    fragile: makeCard(2, now - 86400000),
+  };
+  assert.deepEqual(dueIds(p, now), ["fragile", "stable"]);
+});
+
+test("short-term relearning steps are kept ahead of long-term reviews", async () => {
+  const { dueIds } = await import("./session");
+  const { emptyProgress } = await import("./store");
+  const now = Date.UTC(2026, 10, 1);
+  const p = emptyProgress("test");
+  p.cards = {
+    review: { due: now - 86400000, s: 20, d: 5, el: 10, sd: 10, ls: 0, reps: 4, lapses: 0, st: 2, last: now - 10 * 86400000, seen: now - 30 * 86400000 },
+    relearning: { due: now - 60000, s: 1, d: 7, el: 0, sd: 0, ls: 1, reps: 3, lapses: 1, st: 3, last: now - 60000, seen: now - 30 * 86400000 },
+  };
+  assert.deepEqual(dueIds(p, now), ["relearning", "review"]);
+});
