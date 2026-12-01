@@ -174,7 +174,7 @@ export function AtlasPage({
                   {l}
                 </button>
               ))}
-            </div>
+            </div>}
             <div className="chips" role="group" aria-label="主题">
               <button
                 className={`chip-btn ${!topic ? "is-on" : ""}`}
