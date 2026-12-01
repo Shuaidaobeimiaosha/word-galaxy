@@ -11,13 +11,14 @@ import { store, useStore } from "../store/store";
 import { AmbiencePicker } from "../ui/Ambience";
 import { Illustration } from "../ui/Illustration";
 
-type Mode = "word" | "sentence" | "dictation" | "listen";
+type Mode = "word" | "sentence" | "dictation" | "listen" | "spell";
 type Source = "recent" | "mistakes" | "saved" | "path";
 
 const MODES: [Mode, string, string, typeof Type][] = [
   ["word", "单词", "看图写出单词", Type],
   ["sentence", "例句", "照着抄写，练出手感", Keyboard],
-  ["dictation", "听写", "只听声音，写下整句", Headphones],
+  ["dictation", "句子听写", "听声音，写下整句", Headphones],
+  ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
   ["listen", "听音辨词", "听发音，选出正确单词", Headphones],
 ];
 const SOURCES: [Source, string][] = [
@@ -47,7 +48,7 @@ export function Practice() {
 
   const start = async () => {
     const ids = practiceBatch(pool, hashSeed(String(Date.now())));
-    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || e.ex.length > 0));
+    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
     if (!entries.length) return;
     if (mode === "listen") setListenRound({ entries, key: Date.now() });
     else setRound({ entries, key: Date.now() });
@@ -97,7 +98,7 @@ export function Practice() {
           </button>
         </section>
         <section className="panel practice-side">
-          <img src={`https://0xlei.tech/words/brand/${mode === "dictation" ? "listen" : "typing"}.webp`} alt="" />
+          <img src={`https://0xlei.tech/words/brand/${mode === "dictation" || mode === "spell" ? "listen" : "typing"}.webp`} alt="" />
           <dl className="mini-stats">
             <div>
               <dt>最佳速度</dt>
@@ -111,7 +112,7 @@ export function Practice() {
               <dd>{progress.typing.length}</dd>
             </div>
           </dl>
-          <p className="muted">{mode === "listen" ? "听清发音后，从四个选项中选出正确单词。可以重复播放或慢速播放。" : "WPM 按标准每 5 个字符计 1 词，只统计正确输入。"}</p>
+          <p className="muted">{mode === "listen" ? "听清发音后，从四个选项中选出正确单词。可以重复播放或慢速播放。" : mode === "spell" ? "先听单词发音，再根据中文释义拼出完整单词。不会显示英文答案。" : "WPM 按标准每 5 个字符计 1 词，只统计正确输入。"}</p>
         </section>
       </div>
     </div>
@@ -212,14 +213,15 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const started = useRef<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const e = entries[i];
-  const target = mode === "word" ? e.w : e.ex[0].en;
+  const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
 
   useEffect(() => {
     setValue("");
     started.current = null;
     input.current?.focus();
     if (mode === "dictation") void play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent);
-    if (mode === "word" && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
+    if (mode === "spell") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
+    if ((mode === "word") && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopAudio(), []);
 
@@ -246,7 +248,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     if (i + 1 >= entries.length) {
       setDone(true);
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
-      const typingMode = mode as "word" | "sentence" | "dictation";
+      const typingMode = mode as "word" | "sentence" | "dictation" | "spell";
       store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
@@ -291,7 +293,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
         </span>
       </header>
       <section className="typing-stage" onClick={() => input.current?.focus()}>
-        {mode === "word" && (
+        {(mode === "word") && (
           <div className="typing-cue">
             <Illustration src={atlas.img(e)} word={e.w} topic={0} eager />
             <p>
@@ -299,17 +301,17 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
             </p>
           </div>
         )}
-        {mode !== "word" && (
+        {(mode === "dictation" || mode === "sentence" || mode === "spell") && (
           <p className="typing-zh">
-            {mode === "dictation" && (
-              <button className="link" onClick={() => play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent)}>
+            {(mode === "dictation" || mode === "spell") && (
+              <button className="link" onClick={() => mode === "spell" ? play(atlas.audio(e, settings.accent), e.w, settings.accent) : play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent)}>
                 再听一遍
               </button>
             )}
-            {e.ex[0].zh}
+            {mode === "spell" ? e.senses.map((s) => s.zh).join("；") : e.ex[0].zh}
           </p>
         )}
-        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-hidden" : ""}`} lang="en" aria-hidden="true">
+        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" || mode === "spell" ? "is-hidden" : ""}`} lang="en" aria-hidden="true">
           {chars.map((ch, k) => {
             const t = typed[k];
             const cls = t === undefined ? (k === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
@@ -334,7 +336,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
           aria-label="在这里输入"
         />
         <p className="muted typing-help">
-          {mode === "dictation" ? "听不清可以点「再听一遍」。" : "直接开始输入，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
+          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。拼写正确后自动进入下一项。" : "直接开始输入，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
     </div>
