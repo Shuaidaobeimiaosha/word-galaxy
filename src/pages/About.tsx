@@ -2,7 +2,7 @@ import { ArrowUpRight, Database, Github, Heart } from "lucide-react";
 import { useAtlas } from "../atlas/context";
 import { REPO_URL } from "../config";
 
-const BASE = import.meta.env.BASE_URL;
+const BASE = "https://0xlei.tech/words/";
 
 export function About() {
   const atlas = useAtlas();

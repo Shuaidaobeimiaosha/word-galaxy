@@ -18,7 +18,7 @@ export function Onboarding() {
   return (
     <div className="onboard" role="dialog" aria-modal="true" aria-label="欢迎">
       <div className="onboard-card">
-        <img className="onboard-art" src={`${import.meta.env.BASE_URL}brand/hero.webp`} alt="" />
+        <img className="onboard-art" src={"https://0xlei.tech/words/brand/hero.webp"} alt="" />
         <div className="onboard-body">
           <p className="eyebrow">欢迎来到词光</p>
           <h1 className="display">

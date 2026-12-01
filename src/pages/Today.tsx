@@ -12,7 +12,7 @@ import { Highlight, Pronounce } from "../ui/EntryView";
 import { Illustration } from "../ui/Illustration";
 import { Ring } from "../ui/Ring";
 
-const BRAND = `${import.meta.env.BASE_URL}brand`;
+const BRAND = "https://0xlei.tech/words/brand";
 
 function greeting(h: number) {
   if (h < 5) return "夜深了";

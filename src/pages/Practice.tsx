@@ -90,7 +90,7 @@ export function Practice() {
           </button>
         </section>
         <section className="panel practice-side">
-          <img src={`${import.meta.env.BASE_URL}brand/${mode === "dictation" ? "listen" : "typing"}.webp`} alt="" />
+          <img src={`https://0xlei.tech/words/brand/${mode === "dictation" ? "listen" : "typing"}.webp`} alt="" />
           <dl className="mini-stats">
             <div>
               <dt>最佳速度</dt>
