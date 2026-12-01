@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Volume2, X } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, Mic, MicOff, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas, useEntry } from "../atlas/context";
 import type { Entry, WordRef } from "../atlas/types";
@@ -109,6 +109,7 @@ function Intro({ step }: { step: Step }) {
         <span className="dot dot-new" /> 初次见面
       </p>
       <EntryView entry={entry} mode="intro" />
+      <ReadAlong entry={entry} accent={settings.accent} />
       <footer className="learn-actions">
         <button className="btn btn-primary btn-xl" onClick={next} autoFocus>
           认识了 <ArrowRight size={20} />
@@ -127,6 +128,124 @@ const KIND_LABEL: Record<QuizKind, string> = {
   listen: "听，是哪个词？",
   spell: "拼出这个词",
 };
+
+type RecognitionResult = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+type RecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: RecognitionResult) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type RecognitionWindow = Window & {
+  SpeechRecognition?: new () => RecognitionLike;
+  webkitSpeechRecognition?: new () => RecognitionLike;
+};
+
+/** Browser-native read-along; the app does not record or store microphone audio. */
+function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
+  const atlas = useAtlas();
+  const [mode, setMode] = useState<"word" | "sentence">("word");
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [message, setMessage] = useState("");
+  const recognition = useRef<RecognitionLike | null>(null);
+  const sentence = entry.ex[0]?.en ?? "";
+  const target = mode === "sentence" && sentence ? sentence : entry.w;
+  const SpeechRecognition = typeof window !== "undefined"
+    ? (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition
+    : undefined;
+
+  useEffect(() => () => {
+    recognition.current?.stop();
+    recognition.current = null;
+  }, []);
+
+  const stop = () => {
+    recognition.current?.stop();
+    setListening(false);
+  };
+
+  const start = () => {
+    if (!SpeechRecognition || listening) return;
+    recognition.current?.stop();
+    setHeard("");
+    setMessage("正在听，请清晰地读出来……");
+    try {
+      const instance = new SpeechRecognition();
+      recognition.current = instance;
+      instance.lang = accent === "uk" ? "en-GB" : "en-US";
+      instance.continuous = false;
+      instance.interimResults = false;
+      instance.onstart = () => setListening(true);
+      instance.onresult = (event) => {
+        const transcript = Array.from(event.results).map((r) => r[0]?.transcript ?? "").join(" ").trim();
+        setHeard(transcript);
+        const clean = (value: string) => value.toLocaleLowerCase().replace(/[^a-z0-9']/g, "");
+        const expected = clean(target);
+        const actual = clean(transcript);
+        const closeEnough = mode === "sentence"
+          ? actual.length > 0 && (actual === expected || actual.includes(expected) || expected.includes(actual))
+          : actual === expected;
+        setMessage(closeEnough
+          ? "听起来不错！继续保持。"
+          : "已经听到你的声音了。再听一遍标准发音，试着慢一点读。");
+      };
+      instance.onerror = (event) => {
+        setListening(false);
+        setMessage(event.error === "not-allowed"
+          ? "麦克风权限未开启，请在浏览器地址栏允许使用麦克风。"
+          : "这次没有听清，请检查麦克风后再试一次。");
+      };
+      instance.onend = () => setListening(false);
+      instance.start();
+    } catch {
+      setListening(false);
+      setMessage("暂时无法启动麦克风，请检查浏览器权限后重试。");
+    }
+  };
+
+  const changeMode = (next: "word" | "sentence") => {
+    if (listening) stop();
+    setMode(next);
+    setHeard("");
+    setMessage("");
+  };
+
+  return (
+    <section className="read-along" aria-label="跟读练习">
+      <div className="read-along-head">
+        <div>
+          <p className="eyebrow">SPEAK ALOUD</p>
+          <h3>跟着读一读</h3>
+        </div>
+        <span className="read-along-hint">先听，再开口</span>
+      </div>
+      <div className="read-along-tabs" role="group" aria-label="选择跟读内容">
+        <button type="button" className={mode === "word" ? "is-on" : ""} aria-pressed={mode === "word"} onClick={() => changeMode("word")}>单词</button>
+        <button type="button" className={mode === "sentence" ? "is-on" : ""} aria-pressed={mode === "sentence"} disabled={!sentence} onClick={() => changeMode("sentence")}>例句</button>
+      </div>
+      <div className="read-along-target" lang="en">{target}</div>
+      <div className="read-along-controls">
+        <Speak url={atlas.audio(entry, mode === "sentence" ? "ex" : accent)} text={target} accent={accent} label="听标准发音" />
+        {SpeechRecognition ? (
+          <button type="button" className={`btn ${listening ? "btn-terra" : "btn-ghost"}`} onClick={listening ? stop : start} aria-pressed={listening}>
+            {listening ? <MicOff size={17} /> : <Mic size={17} />} {listening ? "停止" : "我来跟读"}
+          </button>
+        ) : (
+          <span className="read-along-unsupported">当前浏览器不支持自动识别，可听读后自行练习</span>
+        )}
+      </div>
+      {heard && <p className="read-along-heard">识别结果：{heard}</p>}
+      {message && <p className="read-along-message" role="status">{message}</p>}
+      <p className="read-along-privacy">语音识别由浏览器或系统服务提供，可能按其隐私政策处理语音；词光不会保存录音。识别结果仅供练习参考，并非专业发音评分。</p>
+    </section>
+  );
+}
 
 function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: ActiveSession }) {
   const atlas = useAtlas();
