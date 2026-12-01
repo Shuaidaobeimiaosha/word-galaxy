@@ -142,7 +142,7 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
   useEffect(() => {
     if (!done || recorded.current) return;
     recorded.current = true;
-    store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "listen", items: entries.length, correct: score, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
+    store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "listen" as const, items: entries.length, correct: score, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
   }, [done, entries.length, score]);
 
   const choose = (id: string) => {
