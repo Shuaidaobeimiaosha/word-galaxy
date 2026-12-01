@@ -103,9 +103,7 @@ export function AtlasPage({
             <br className="br-sm" />
             都有一幅画。
           </h1>
-          <p className="lede">
-            {atlas.examples.toLocaleString()} 条简短例句 · 英美发音 · 按 {atlas.topics.length} 个主题整理
-          </p>
+          <p className="lede">{atlas.examples.toLocaleString()} 条简短例句 · 英美发音 · 按 {atlas.topics.length} 个主题整理</p>
         </div>
         <label className="search">
           <Search size={19} />
