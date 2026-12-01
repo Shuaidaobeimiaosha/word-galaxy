@@ -211,6 +211,7 @@ function ReadAlong({ entry, accent }: { entry: Entry; accent: "uk" | "us" }) {
         const total = Math.max(expected.length, actual.length, 1);
         const result = Math.max(0, Math.round((1 - distance(expected, actual) / total) * 100));
         setScore(result);
+        store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "word-read-along" as const, items: 1, correct: result >= 85 ? 1 : 0, duration: 0 }].slice(-1000) }));
         setMessage(result >= 90
           ? "太棒了！识别结果和目标内容非常接近。"
           : result >= 70

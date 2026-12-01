@@ -232,7 +232,7 @@ function SentenceReadAlongRound({ entries, onExit }: { entries: Entry[]; onExit:
       setScore(null);
       setMessage("");
     } else {
-      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence" as const, items: entries.length, correct, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
+      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence-read-along" as const, items: entries.length, correct, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
       onExit();
     }
   };

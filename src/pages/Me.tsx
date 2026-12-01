@@ -45,7 +45,14 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
     const weeklyMinutes = Math.round((weekKeys.reduce((n, k) => n + (progress.days[k]?.t ?? 0), 0) + rounds.reduce((n, x) => n + x.duration, 0)) / 60);
     const weeklyItems = learningItems + practiceItems;
     const weeklyCorrect = learningCorrect + practiceCorrect;
-    return { learned: cards.length, mastered: cards.filter(isMastered).length, reviews: r, accuracy: r ? Math.round((c / r) * 100) : 0, minutes: Math.round(t / 60), forecast, weeklyItems, weeklyAccuracy: weeklyItems ? Math.round((weeklyCorrect / weeklyItems) * 100) : 0, weeklyMinutes, weeklyRounds: rounds.length };
+    const modeLabels: Record<string, string> = { word: "单词拼写", sentence: "例句抄写", dictation: "单词听写", spell: "拼写练习", listen: "听音辨词", "word-read-along": "单词跟读", "sentence-read-along": "例句跟读" };
+    const weeklyModes = Object.entries(modeLabels).map(([mode, label]) => {
+      const items = rounds.filter((x) => x.mode === mode);
+      const total = items.reduce((n, x) => n + x.items, 0);
+      const right = items.reduce((n, x) => n + x.correct, 0);
+      return { mode, label, rounds: items.length, items: total, accuracy: total ? Math.round((right / total) * 100) : 0 };
+    }).filter((x) => x.rounds > 0);
+    return { learned: cards.length, mastered: cards.filter(isMastered).length, reviews: r, accuracy: r ? Math.round((c / r) * 100) : 0, minutes: Math.round(t / 60), forecast, weeklyItems, weeklyAccuracy: weeklyItems ? Math.round((weeklyCorrect / weeklyItems) * 100) : 0, weeklyMinutes, weeklyRounds: rounds.length, weeklyModes };
   }, [progress]);
 
   const set = (patch: Partial<Settings>) => store.settings(patch);
@@ -122,6 +129,10 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
           <div><dt>综合正确率</dt><dd>{stats.weeklyAccuracy}<small>%</small></dd></div>
           <div><dt>学习时长</dt><dd>{stats.weeklyMinutes}<small>分钟</small></dd></div>
           <div><dt>专项练习</dt><dd>{stats.weeklyRounds}<small>轮</small></dd></div>
+        </div>
+        <div className="growth-breakdown">
+          <h3>专项练习明细 <small>近 7 天</small></h3>
+          {stats.weeklyModes.length ? <ul>{stats.weeklyModes.map((item) => <li key={item.mode}><span>{item.label}</span><b>{item.items} 题</b><small>{item.rounds} 轮 · 正确率 {item.accuracy}%</small></li>)}</ul> : <p className="muted">完成专项练习后，这里会分别显示各项练习的数据。</p>}
         </div>
       </section>
 
