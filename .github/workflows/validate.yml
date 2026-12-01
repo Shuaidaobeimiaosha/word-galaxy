@@ -2,6 +2,8 @@ name: Validate Word Galaxy
 on:
   push:
     branches: [word-atlas-base]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   build:
