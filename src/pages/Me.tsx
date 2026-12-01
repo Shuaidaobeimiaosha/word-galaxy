@@ -97,7 +97,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
             <h2 className="display">错词本 <small>{mistakeWords.length}</small></h2>
             <p className="muted">练习中答错的单词会自动收集在这里。听一听，再把它们记牢。</p>
           </div>
-          <a className="btn btn-primary" href="#/practice?source=mistakes" aria-disabled={!mistakeWords.length}>
+          <a className={`btn btn-primary ${mistakeWords.length ? "" : "is-disabled"}`} href="#/practice?source=mistakes" aria-disabled={!mistakeWords.length} onClick={(e) => { if (!mistakeWords.length) e.preventDefault(); }}>
             只练错词
           </a>
         </div>
