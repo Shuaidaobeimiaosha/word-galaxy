@@ -31,7 +31,21 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
       return cards.filter((x) => (i === 0 ? x.due <= end.getTime() : x.due >= start.getTime() && x.due <= end.getTime())).length;
     });
     void now;
-    return { learned: cards.length, mastered: cards.filter(isMastered).length, reviews: r, accuracy: r ? Math.round((c / r) * 100) : 0, minutes: Math.round(t / 60), forecast };
+    const weekKeys = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - (6 - i));
+      return dayKey(d);
+    });
+    const rounds = progress.practiceRounds.filter((x) => weekKeys.includes(dayKey(new Date(x.at))));
+    const practiceItems = rounds.reduce((n, x) => n + x.items, 0);
+    const practiceCorrect = rounds.reduce((n, x) => n + x.correct, 0);
+    const learningItems = weekKeys.reduce((n, k) => n + (progress.days[k]?.r ?? 0), 0);
+    const learningCorrect = weekKeys.reduce((n, k) => n + (progress.days[k]?.c ?? 0), 0);
+    const weeklyMinutes = Math.round((weekKeys.reduce((n, k) => n + (progress.days[k]?.t ?? 0), 0) + rounds.reduce((n, x) => n + x.duration, 0)) / 60);
+    const weeklyItems = learningItems + practiceItems;
+    const weeklyCorrect = learningCorrect + practiceCorrect;
+    return { learned: cards.length, mastered: cards.filter(isMastered).length, reviews: r, accuracy: r ? Math.round((c / r) * 100) : 0, minutes: Math.round(t / 60), forecast, weeklyItems, weeklyAccuracy: weeklyItems ? Math.round((weeklyCorrect / weeklyItems) * 100) : 0, weeklyMinutes, weeklyRounds: rounds.length };
   }, [progress]);
 
   const set = (patch: Partial<Settings>) => store.settings(patch);
@@ -50,6 +64,11 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
   };
   const maxF = Math.max(1, ...stats.forecast);
   const mistakeWords = progress.mistakes.map((id) => atlas.byId.get(id)).filter((word): word is NonNullable<typeof word> => !!word);
+  const mistakeCounts = mistakeWords.reduce((out, word) => {
+    const status = progress.mistakeStats[word.id]?.status ?? "review";
+    out[status]++;
+    return out;
+  }, { review: 0, learning: 0, mastered: 0 });
 
   return (
     <div className="page me">
@@ -90,12 +109,28 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
         </div>
       </section>
 
+      <section className="panel growth-week">
+        <div className="mistake-heading">
+          <div>
+            <p className="eyebrow">LAST 7 DAYS</p>
+            <h2 className="display">本周成长</h2>
+            <p className="muted">把每日学习和专项练习合在一起，看看这一周的积累。</p>
+          </div>
+        </div>
+        <div className="growth-stats">
+          <div><dt>完成题目</dt><dd>{stats.weeklyItems.toLocaleString()}</dd></div>
+          <div><dt>综合正确率</dt><dd>{stats.weeklyAccuracy}<small>%</small></dd></div>
+          <div><dt>学习时长</dt><dd>{stats.weeklyMinutes}<small>分钟</small></dd></div>
+          <div><dt>专项练习</dt><dd>{stats.weeklyRounds}<small>轮</small></dd></div>
+        </div>
+      </section>
+
       <section className="panel mistake-notebook">
         <div className="mistake-heading">
           <div>
             <p className="eyebrow">REVIEW NOTEBOOK</p>
             <h2 className="display">错词本 <small>{mistakeWords.length}</small></h2>
-            <p className="muted">练习中答错的单词会自动收集在这里。听一听，再把它们记牢。</p>
+            <p className="muted">答错的单词会自动收集。连续答对 3 次进入「正在掌握」，连续答对 5 次进入「已掌握」。</p>\n            <p className="mistake-status-counts"><span>待复习 {mistakeCounts.review}</span><span>正在掌握 {mistakeCounts.learning}</span><span>已掌握 {mistakeCounts.mastered}</span></p>
           </div>
           <a className={`btn btn-primary ${mistakeWords.length ? "" : "is-disabled"}`} href="#/practice?source=mistakes" aria-disabled={!mistakeWords.length} onClick={(e) => { if (!mistakeWords.length) e.preventDefault(); }}>
             只练错词
@@ -108,11 +143,12 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
                 <a className="mistake-word" href={`#/me?w=${encodeURIComponent(word.id)}`}>
                   <b lang="en">{word.word}</b>
                   <span>{word.zh}</span>
+                  <small className={`mistake-status is-${progress.mistakeStats[word.id]?.status ?? "review"}`}>{(progress.mistakeStats[word.id]?.status ?? "review") === "mastered" ? "已掌握" : (progress.mistakeStats[word.id]?.status ?? "review") === "learning" ? "正在掌握" : "待复习"} · 连对 {progress.mistakeStats[word.id]?.streak ?? 0}/5</small>
                 </a>
                 <button className="mistake-audio" onClick={() => play(atlas.audio(word, settings.accent), word.word, settings.accent)} aria-label={`播放 ${word.word} 发音`} title="播放发音">
                   <Volume2 size={18} />
                 </button>
-                <button className="mistake-remove" onClick={() => store.progress((p) => ({ ...p, mistakes: p.mistakes.filter((id) => id !== word.id) }))} aria-label={`从错词本移除 ${word.word}`} title="移出错词本">
+                <button className="mistake-remove" onClick={() => store.progress((p) => ({ ...p, mistakes: p.mistakes.filter((id) => id !== word.id) }))} aria-label={`从错词本移除 ${word.word}`} title="从错词本移除">
                   <X size={17} />
                 </button>
               </li>
