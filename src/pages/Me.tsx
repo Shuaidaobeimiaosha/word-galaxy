@@ -1,6 +1,8 @@
-import { Download, RotateCcw, Upload } from "lucide-react";
+import { Download, RotateCcw, Upload, Volume2, X } from "lucide-react";
 import { useMemo, useRef } from "react";
 import { useAtlas } from "../atlas/context";
+import { play } from "../lib/audio";
+import "../styles/mistakes.css";
 import { isMastered } from "../store/srs";
 import { dayKey, exportBackup, importBackup, resetProgress, store, useStore, type Settings } from "../store/store";
 import { toast } from "../ui/Toast";
@@ -47,6 +49,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
     toast(r.ok ? `已恢复 ${r.cards} 个词的记忆` : r.error, r.ok ? "ok" : "warn");
   };
   const maxF = Math.max(1, ...stats.forecast);
+  const mistakeWords = progress.mistakes.map((id) => atlas.byId.get(id)).filter((word): word is NonNullable<typeof word> => !!word);
 
   return (
     <div className="page me">
@@ -85,6 +88,39 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
             <small>分钟</small>
           </dd>
         </div>
+      </section>
+
+      <section className="panel mistake-notebook">
+        <div className="mistake-heading">
+          <div>
+            <p className="eyebrow">REVIEW NOTEBOOK</p>
+            <h2 className="display">错词本 <small>{mistakeWords.length}</small></h2>
+            <p className="muted">练习中答错的单词会自动收集在这里。听一听，再把它们记牢。</p>
+          </div>
+          <a className="btn btn-primary" href="#/practice?source=mistakes" aria-disabled={!mistakeWords.length}>
+            只练错词
+          </a>
+        </div>
+        {mistakeWords.length ? (
+          <ul className="mistake-list">
+            {mistakeWords.map((word) => (
+              <li key={word.id}>
+                <a className="mistake-word" href={`#/w/${encodeURIComponent(word.id)}`}>
+                  <b lang="en">{word.word}</b>
+                  <span>{word.zh}</span>
+                </a>
+                <button className="mistake-audio" onClick={() => play(atlas.audio(word, settings.accent), word.word, settings.accent)} aria-label={`播放 ${word.word} 发音`} title="播放发音">
+                  <Volume2 size={18} />
+                </button>
+                <button className="mistake-remove" onClick={() => store.progress((p) => ({ ...p, mistakes: p.mistakes.filter((id) => id !== word.id) }))} aria-label={`从错词本移除 ${word.word}`} title="移出错词本">
+                  <X size={17} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mistake-empty">这里还没有错词。完成听音辨词或拼写练习后，答错的单词会自动出现在这里。</p>
+        )}
       </section>
 
       <div className="me-grid">
