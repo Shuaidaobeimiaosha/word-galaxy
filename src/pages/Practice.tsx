@@ -60,7 +60,7 @@ export function Practice() {
   };
 
   if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} />;
-  if (readRound) return <SentenceReadAlongRound key={readRound.key} entries={readRound.entries} onExit={() => setReadRound(null)} onAgain={start} />;
+  if (readRound) return <SentenceReadAlongRound key={readRound.key} entries={readRound.entries} onExit={() => setReadRound(null)} />;
   if (round && mode !== "listen" && mode !== "read-along") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
 
   const typingMode = mode === "listen" || mode === "read-along" ? null : mode;
@@ -160,7 +160,7 @@ function sentenceMatchScore(expectedText: string, actualText: string) {
   return Math.max(0, Math.round((1 - previous[b.length] / Math.max(a.length, b.length, 1)) * 100));
 }
 
-function SentenceReadAlongRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+function SentenceReadAlongRound({ entries, onExit }: { entries: Entry[]; onExit: () => void }) {
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
   const [listening, setListening] = useState(false);
@@ -232,7 +232,7 @@ function SentenceReadAlongRound({ entries, onExit, onAgain }: { entries: Entry[]
       setScore(null);
       setMessage("");
     } else {
-      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence", items: entries.length, correct, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
+      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence" as const, items: entries.length, correct, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
       onExit();
     }
   };
