@@ -70,7 +70,7 @@ const TOPIC_ART: Record<string, string> = {
   history: "🏺",
 };
 
-function pictureFor(word: string, meaning: string, topic: number) {
+function pictureFor(word: string, meaning: string, topicName: string) {
   const key = word.trim().toLowerCase();
   if (WORD_ART[key]) return WORD_ART[key];
   const zh = meaning.toLowerCase();
@@ -87,7 +87,7 @@ function pictureFor(word: string, meaning: string, topic: number) {
   if (/唱|音乐|歌曲|乐器/.test(zh)) return "🎵";
   if (/开心|高兴|快乐/.test(zh)) return "😊";
   if (/难过|伤心/.test(zh)) return "😢";
-  return Object.values(TOPIC_ART)[topic % Object.keys(TOPIC_ART).length] ?? "✨";
+  return TOPIC_ART[topicName] ?? "✨";
 }
 
 /** Square artwork: original atlas images first, then a semantic local picture cue. */
@@ -125,7 +125,7 @@ export function Illustration({
         />
       ) : (
         <div className="illo-fallback" style={{ "--illo-hue": hue } as React.CSSProperties} role="img" aria-label={alt ?? `${word}: ${meaning}`}>
-          <span className="illo-fallback-art">{pictureFor(word, meaning, topic)}</span>
+          <span className="illo-fallback-art">{pictureFor(word, meaning, topicName)}</span>
           <span className="illo-fallback-word">{word}</span>
           {meaning && <span className="illo-fallback-meaning">{meaning}</span>}
         </div>
