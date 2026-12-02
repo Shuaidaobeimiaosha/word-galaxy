@@ -237,9 +237,13 @@ export function Galaxy({
     pointers.current.delete(e.pointerId);
     if (pointers.current.size) return;
     drag.current = null;
-    if (!eng || !d || d.moved > 8) return;
+    // Finger input is less precise than a mouse, especially on iPad.
+    // Allow a little natural finger movement and use a generous touch target.
+    const movementLimit = e.pointerType === "mouse" ? 8 : 18;
+    if (!eng || !d || d.moved > movementLimit) return;
     const p = local(e);
-    const i = eng.pick(p.x, p.y, e.pointerType === "mouse" ? 16 : 26);
+    const hitRadius = e.pointerType === "mouse" ? 16 : 52;
+    const i = eng.pick(p.x, p.y, hitRadius);
     if (i < 0) return;
     const ref = atlas.words[i];
     if (e.pointerType !== "mouse" && hover?.ref.id !== ref.id) {
@@ -286,7 +290,11 @@ export function Galaxy({
         onPointerMove={onMove}
         onPointerDown={onDown}
         onPointerUp={onUp}
-        onPointerCancel={onUp}
+        onPointerCancel={(e) => {
+          // A cancelled touch gesture is not a tap; never open a word from it.
+          pointers.current.delete(e.pointerId);
+          if (!pointers.current.size) drag.current = null;
+        }}
         onPointerLeave={() => {
           if (engine.current) engine.current.hover = -1;
           setHover(null);
