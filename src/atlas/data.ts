@@ -3,7 +3,9 @@ import { MEDIA } from "./types";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const url = (p: string) => `${BASE}/atlas/${p}`;
-const MEDIA_BASE = "https://0xlei.tech/words/atlas";
+// Serve the original, unchanged Word Atlas media from its upstream repository.
+// The previous 0xlei.tech host was unreliable for some deployments.
+const MEDIA_BASE = "https://cdn.jsdelivr.net/gh/designfuchen/word-atlas@main/public/atlas";
 const mediaUrl = (p: string) => `${MEDIA_BASE}/${p}`;
 
 interface IndexFile {
