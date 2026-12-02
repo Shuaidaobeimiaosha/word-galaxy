@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Atlas, WordRef } from "../atlas/types";
-import { distractors } from "./session";
+import { buildSession, distractors } from "./session";
 
 let n = 0;
 const w = (word: string, zh: string): WordRef => ({ id: `w${n}`, word, zh, ipa: "", cefr: 2, topic: 0, media: 0, order: ++n });
@@ -57,4 +57,38 @@ test("short-term relearning steps are kept ahead of long-term reviews", async ()
     relearning: { due: now - 60000, s: 1, d: 7, el: 0, sd: 0, ls: 1, reps: 3, lapses: 1, st: 3, last: now - 60000, seen: now - 30 * 86400000 },
   };
   assert.deepEqual(dueIds(p, now), ["relearning", "review"]);
+});
+
+
+test("each new word gets its own sentence read-along immediately after introduction", async () => {
+  const { emptyProgress, defaultSettings } = await import("./store");
+  const words = [
+    w("apple", "n. 苹果"),
+    w("book", "n. 书"),
+    w("cat", "n. 猫"),
+    w("dog", "n. 狗"),
+  ];
+  const atlas = {
+    words,
+    byId: new Map(words.map((word) => [word.id, word])),
+    count: words.length,
+  } as unknown as Atlas;
+  const progress = emptyProgress("test");
+  const session = buildSession(atlas, progress, { ...defaultSettings, dailyNew: 2, startLevel: 0 });
+  const sentenceSteps = session.steps.filter((step) => step.kind === "sentence-read-along");
+  assert.equal(sentenceSteps.length, session.newIds.length);
+  for (const id of session.newIds) {
+    const introIndex = session.steps.findIndex((step) => step.id === id && step.kind === "intro");
+    assert.ok(introIndex >= 0, `intro step exists for ${id}`);
+    assert.deepEqual(session.steps[introIndex + 1], { id, kind: "sentence-read-along" });
+  }
+});
+
+test("review-only sessions do not add new-word sentence read-alongs", async () => {
+  const { emptyProgress, defaultSettings } = await import("./store");
+  const words = [w("apple", "n. 苹果"), w("book", "n. 书"), w("cat", "n. 猫"), w("dog", "n. 狗")];
+  const atlas = { words, byId: new Map(words.map((word) => [word.id, word])), count: words.length } as unknown as Atlas;
+  const progress = emptyProgress("test");
+  const session = buildSession(atlas, progress, { ...defaultSettings, dailyNew: 2 }, { reviewOnly: true });
+  assert.equal(session.steps.some((step) => step.kind === "sentence-read-along"), false);
 });
