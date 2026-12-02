@@ -418,7 +418,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const onChange = (next: string) => {
     if (done) return;
     if (started.current === null && next) started.current = performance.now();
-    const answer = mode === "dictation" ? next.replace(/\s/g, "") : next;
+    const answer = mode === "dictation" || mode === "spell" ? next.replace(/\s/g, "") : next;
     const d = typingDelta(value, answer, answerTarget);
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
@@ -449,7 +449,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
       const typingMode = mode as "word" | "sentence" | "dictation" | "spell";
       const completedAt = Date.now();
-      store.progress((p) => ({ ...p, typing: [...p.typing, { at: completedAt, mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500), practiceRounds: [...p.practiceRounds, { at: completedAt, mode: typingMode, items: entries.length, correct: nt.solved, duration: Math.max(0, Math.round(nt.ms / 1000)), ...(mode === "dictation" ? { results: resultsRef.current } : {}) }].slice(-1000) }));
+      store.progress((p) => ({ ...p, typing: [...p.typing, { at: completedAt, mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500), practiceRounds: [...p.practiceRounds, { at: completedAt, mode: typingMode, items: entries.length, correct: nt.solved, duration: Math.max(0, Math.round(nt.ms / 1000)), ...((mode === "dictation" || mode === "spell") ? { results: resultsRef.current } : {}) }].slice(-1000) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
 
@@ -462,16 +462,16 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     return (
       <div className="page practice">
         <section className="panel typing-done">
-          <p className="eyebrow">{mode === "dictation" ? "句子听写 · 本轮总结" : "本轮完成"}</p>
+          <p className="eyebrow">{mode === "dictation" ? "句子听写 · 本轮总结" : mode === "spell" ? "单词听写 · 本轮总结" : "本轮完成"}</p>
           <h1 className="display">
-            {mode === "dictation" ? `${Math.round((totals.solved / entries.length) * 100)}%` : <>{m.wpm} <small>WPM</small></>}
+            {mode === "dictation" || mode === "spell" ? `${Math.round((totals.solved / entries.length) * 100)}%` : <>{m.wpm} <small>WPM</small></>}
           </h1>
-          <p className="lede">{mode === "dictation" ? `答对 ${totals.solved} / ${entries.length} 句 · 用时 ${Math.round(totals.ms / 1000)} 秒` : `准确率 ${m.accuracy}% · ${entries.length} 项`}</p>
-          {mode === "dictation" && <div className="dictation-review">
-            <h3>本次逐句回顾</h3>
+          <p className="lede">{mode === "dictation" ? `答对 ${totals.solved} / ${entries.length} 句 · 用时 ${Math.round(totals.ms / 1000)} 秒` : mode === "spell" ? `答对 ${totals.solved} / ${entries.length} 个单词 · 用时 ${Math.round(totals.ms / 1000)} 秒` : `准确率 ${m.accuracy}% · ${entries.length} 项`}</p>
+          {(mode === "dictation" || mode === "spell") && <div className="dictation-review">
+            <h3>{mode === "spell" ? "本次逐词回顾" : "本次逐句回顾"}</h3>
             {resultsRef.current.map((result, index) => <article className={`dictation-result ${result.correct ? "is-correct" : "is-wrong"}`} key={`${index}-${result.prompt}`}>
               <div><b>第 {index + 1} 句</b><span>{result.correct ? "正确" : "需要订正"}</span></div>
-              <p lang="en">{result.prompt}</p>
+              <p lang="en">正确答案：{result.prompt}</p>
               <small>你的输入：{result.answer || "（未输入）"}</small>
             </article>)}
           </div>}
@@ -527,7 +527,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
             if (!isSeparator) typedIndex += 1;
             const t = isSeparator ? undefined : typed[answerIndex];
             const cls = isSeparator ? "is-space" : t === undefined ? (answerIndex === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
-            const show = mode === "dictation" && t === undefined && !isSeparator ? (/[A-Za-z]/.test(ch) ? "·" : ch) : ch;
+            const show = (mode === "dictation" || mode === "spell") && t === undefined && !isSeparator ? (/[A-Za-z]/.test(ch) ? "·" : ch) : ch;
             return (
               <span key={k} className={cls}>
                 {show}
@@ -540,7 +540,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
           className="typing-input"
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
-          onKeyDown={(ev) => { if (mode === "dictation" && ev.key === " ") ev.preventDefault(); }}
+          onKeyDown={(ev) => { if ((mode === "dictation" || mode === "spell") && ev.key === " ") ev.preventDefault(); }}
           autoFocus
           autoCapitalize="off"
           autoCorrect="off"
