@@ -16,13 +16,15 @@ import { Illustration } from "../ui/Illustration";
 type Mode = "word" | "sentence" | "dictation" | "listen" | "spell" | "read-along";
 type Source = "recent" | "mistakes" | "saved" | "path";
 
-const MODES: [Mode, string, string, typeof Type][] = [
+const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
   ["word", "单词", "看图写出单词", Type],
-  ["sentence", "例句", "照着抄写，练出手感", Keyboard],
-  ["read-along", "例句跟读", "听标准朗读，再开口练习", Mic],
-  ["dictation", "句子听写", "听声音，写下整句", Headphones],
   ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
+  ["read-along", "例句跟读", "听标准朗读，再开口练习", Mic],
   ["listen", "听音辨词", "听发音，选出正确单词", Headphones],
+];
+const OPTIONAL_MODES: [Mode, string, string, typeof Type][] = [
+  ["sentence", "例句", "照着抄写，练出手感", Keyboard],
+  ["dictation", "句子听写", "听声音，写下整句", Headphones],
 ];
 const SOURCES: [Source, string][] = [
   ["recent", "最近学过"],
@@ -74,15 +76,31 @@ export function Practice() {
       </header>
       <div className="practice-grid">
         <section className="panel">
-          <h3 className="eyebrow">模式</h3>
-          <div className="mode-cards">
-            {MODES.map(([k, name, desc, Icon]) => (
-              <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
-                <Icon size={22} strokeWidth={1.7} />
-                <b>{name}</b>
-                <small>{desc}</small>
-              </button>
-            ))}
+          <div className="practice-mode-group">
+            <h3 className="eyebrow">每日必练 · DAILY REQUIRED</h3>
+            <p className="muted">完成这四项，打好每天的词汇与听说基础。</p>
+            <div className="mode-cards">
+              {REQUIRED_MODES.map(([k, name, desc, Icon]) => (
+                <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
+                  <Icon size={22} strokeWidth={1.7} />
+                  <b>{name}</b>
+                  <small>{desc}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="practice-mode-group">
+            <h3 className="eyebrow">每日选练 · DAILY OPTIONAL</h3>
+            <p className="muted">有余力时再做，不影响每日必练进度。</p>
+            <div className="mode-cards">
+              {OPTIONAL_MODES.map(([k, name, desc, Icon]) => (
+                <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
+                  <Icon size={22} strokeWidth={1.7} />
+                  <b>{name}</b>
+                  <small>{desc}</small>
+                </button>
+              ))}
+            </div>
           </div>
           <h3 className="eyebrow">词来自</h3>
           <div className="segmented segmented-wide">
@@ -387,7 +405,9 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     started.current = null;
     itemFinished.current = false;
     input.current?.focus();
-    if (mode === "dictation") void play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent);
+    // Dictation must speak the exact sentence used as the answer key.
+    // Do not use the optional recorded asset here: an asset can be stale or mismatched.
+    if (mode === "dictation") void play(null, target, settings.accent);
     if (mode === "spell") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
     if ((mode === "word") && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -479,7 +499,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
         {(mode === "dictation" || mode === "sentence" || mode === "spell") && (
           <p className="typing-zh">
             {(mode === "dictation" || mode === "spell") && (
-              <button className="link" onClick={() => mode === "spell" ? play(atlas.audio(e, settings.accent), e.w, settings.accent) : play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent)}>
+              <button className="link" onClick={() => mode === "spell" ? play(atlas.audio(e, settings.accent), e.w, settings.accent) : play(null, target, settings.accent)}>
                 再听一遍
               </button>
             )}
