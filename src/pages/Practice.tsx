@@ -520,14 +520,14 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
             {mode === "spell" ? e.senses.map((s) => s.zh).join("；") : e.ex[0].zh}
           </p>
         )}
-        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" || mode === "spell" ? "is-hidden" : ""}`} lang="en" aria-hidden="true">
+        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-hidden" : mode === "spell" ? "is-spell-slots" : ""}`} lang="en" aria-hidden="true">
           {chars.map((ch, k) => {
             const isSeparator = mode === "dictation" && /\s/.test(ch);
             const answerIndex = typedIndex;
             if (!isSeparator) typedIndex += 1;
             const t = isSeparator ? undefined : typed[answerIndex];
             const cls = isSeparator ? "is-space" : t === undefined ? (answerIndex === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
-            const show = (mode === "dictation" || mode === "spell") && t === undefined && !isSeparator ? (/[A-Za-z]/.test(ch) ? "·" : ch) : ch;
+            const show = (mode === "dictation" || mode === "spell") && t === undefined && !isSeparator ? (mode === "spell" ? "\u00a0" : /[A-Za-z]/.test(ch) ? "·" : ch) : ch;
             return (
               <span key={k} className={cls}>
                 {show}
