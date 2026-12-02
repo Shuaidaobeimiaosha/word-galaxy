@@ -120,6 +120,13 @@ export function buildSession(atlas: Atlas, p: Progress, s: Settings, opts?: { id
     group.forEach((id) => steps.push({ id, kind: "intro" }));
     shuffle(group, seed + g).forEach((id, i) => steps.push(quiz(id, 1000 + g + i)));
   }
+  // One sentence read-along is part of every normal daily journey.
+  // Reuse a word already in today's journey; fall back to a stable daily word
+  // when the learner has no due or new vocabulary left.
+  if (!opts?.ids && atlas.words.length) {
+    const sentenceWord = newIds[0] ?? reviewIds[0] ?? atlas.words[hashSeed(dayKey()) % atlas.words.length].id;
+    steps.push({ id: sentenceWord, kind: "sentence-read-along" });
+  }
   return { id: `s${seed}`, started: seed, steps, index: 0, graded: {}, newIds, reviewIds };
 }
 
