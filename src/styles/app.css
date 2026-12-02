@@ -4330,3 +4330,84 @@ button:disabled {
   from { opacity: 0; transform: translateY(8px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+
+/* Dictation result review: clear, child-friendly answer feedback */
+.dictation-review {
+  display: grid;
+  gap: 12px;
+  margin: 28px auto 0;
+  text-align: left;
+}
+.dictation-review > h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.dictation-result {
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.dictation-result.is-correct {
+  border-color: color-mix(in srgb, #27845b 30%, var(--line));
+  border-left-color: #27845b;
+  background: color-mix(in srgb, #27845b 6%, var(--card));
+}
+.dictation-result.is-wrong {
+  border-color: color-mix(in srgb, #c34b4b 30%, var(--line));
+  border-left-color: #c34b4b;
+  background: color-mix(in srgb, #c34b4b 6%, var(--card));
+}
+.dictation-result > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.dictation-result > div b { color: var(--ink); }
+.dictation-result > div span {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: #27845b;
+}
+.dictation-result.is-wrong > div span { color: #c34b4b; }
+.dictation-answer,
+.dictation-submitted {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin: 8px 0 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dictation-answer > span,
+.dictation-submitted > span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.dictation-answer > strong {
+  color: #27845b;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.7;
+}
+.dictation-submitted > strong {
+  color: #27845b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.dictation-submitted.is-wrong > strong { color: #c34b4b; }
+@media (max-width: 520px) {
+  .dictation-result { padding: 13px 12px; }
+  .dictation-answer,
+  .dictation-submitted { grid-template-columns: 68px minmax(0, 1fr); gap: 6px; }
+}

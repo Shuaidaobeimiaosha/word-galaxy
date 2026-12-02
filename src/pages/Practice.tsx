@@ -471,8 +471,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
             <h3>{mode === "spell" ? "本次逐词回顾" : "本次逐句回顾"}</h3>
             {resultsRef.current.map((result, index) => <article className={`dictation-result ${result.correct ? "is-correct" : "is-wrong"}`} key={`${index}-${result.prompt}`}>
               <div><b>第 {index + 1} {mode === "spell" ? "个单词" : "句"}</b><span>{result.correct ? "正确" : "需要订正"}</span></div>
-              <p lang="en">正确答案：{result.prompt}</p>
-              <small>你的输入：{result.answer || "（未输入）"}</small>
+              <p className="dictation-answer" lang="en"><span>正确答案</span><strong>{result.prompt}</strong></p>
+              <p className={`dictation-submitted ${result.correct ? "is-correct" : "is-wrong"}`} lang="en"><span>你的输入</span><strong>{result.answer || "（未输入）"}</strong></p>
             </article>)}
           </div>}
           <div className="summary-actions">
