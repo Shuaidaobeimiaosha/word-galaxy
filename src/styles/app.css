@@ -2969,6 +2969,13 @@ code {
   border-radius: 3px;
   transition: color 0.1s;
 }
+.typing-text.is-spell-slots span:not(.is-space) {
+  display: inline-block;
+  min-width: 0.62em;
+  border-bottom: 2px solid var(--line);
+  text-align: center;
+  margin-inline: 0.025em;
+}
 .typing-text .is-ok {
   color: var(--ink);
 }
