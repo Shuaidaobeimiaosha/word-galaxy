@@ -77,7 +77,13 @@ function Runner({ session }: { session: ActiveSession }) {
         <AmbiencePicker />
       </header>
       <main className="learn-stage" key={`${session.id}-${session.index}`}>
-        {step.kind === "intro" ? <Intro step={step} /> : <Quiz step={step as Step & { kind: QuizKind }} session={session} />}
+        {step.kind === "sentence-read-along" ? (
+          <DailySentenceReadAlong step={step} />
+        ) : step.kind === "intro" ? (
+          <Intro step={step} />
+        ) : (
+          <Quiz step={step as Step & { kind: QuizKind }} session={session} />
+        )}
       </main>
     </div>
   );
@@ -86,6 +92,144 @@ function Runner({ session }: { session: ActiveSession }) {
 function useStepTimer() {
   const t = useRef(performance.now());
   return () => (performance.now() - t.current) / 1000;
+}
+
+function sentenceMatchScore(expectedText: string, actualText: string) {
+  const tokens = (value: string) => value.toLocaleLowerCase().match(/[a-z0-9']+/g) ?? [];
+  const expected = tokens(expectedText);
+  const actual = tokens(actualText);
+  if (!actual.length) return 0;
+  let previous = Array.from({ length: actual.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= expected.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= actual.length; j++) {
+      current[j] = Math.min(
+        current[j - 1] + 1,
+        previous[j] + 1,
+        previous[j - 1] + (expected[i - 1] === actual[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return Math.max(0, Math.round((1 - previous[actual.length] / Math.max(expected.length, actual.length, 1)) * 100));
+}
+
+function DailySentenceReadAlong({ step }: { step: Step & { kind: "sentence-read-along" } }) {
+  const { entry } = useEntry(step.id);
+  const settings = useStore((s) => s.settings);
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [score, setScore] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+  const recognition = useRef<RecognitionLike | null>(null);
+  const scoreRef = useRef<number | null>(null);
+  const elapsed = useStepTimer();
+  const SpeechRecognition = typeof window !== "undefined"
+    ? (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition
+    : undefined;
+
+  useEffect(() => () => {
+    recognition.current?.stop();
+    recognition.current = null;
+    stopAudio();
+  }, []);
+
+  const stop = () => {
+    recognition.current?.stop();
+    setListening(false);
+  };
+
+  const start = () => {
+    if (!entry || !SpeechRecognition || listening) return;
+    stopAudio();
+    if (settings.sfx) primeCues();
+    recognition.current?.stop();
+    setHeard("");
+    setScore(null);
+    scoreRef.current = null;
+    setMessage("正在听，请完整、自然地读出这条例句……");
+    try {
+      const instance = new SpeechRecognition();
+      recognition.current = instance;
+      instance.lang = settings.accent === "uk" ? "en-GB" : "en-US";
+      instance.continuous = false;
+      instance.interimResults = false;
+      instance.onstart = () => setListening(true);
+      instance.onresult = (event) => {
+        const transcript = Array.from(event.results).map((r) => r[0]?.transcript ?? "").join(" ").trim();
+        const result = sentenceMatchScore(entry.ex[0]?.en ?? "", transcript);
+        scoreRef.current = result;
+        setHeard(transcript);
+        setScore(result);
+        setMessage(result >= 90
+          ? "太棒了！整条例句读得很完整。"
+          : result >= 70
+            ? "不错！再听一遍，试着把整句话读得更连贯。"
+            : "别着急，慢慢读。先听标准朗读，再试一次。");
+        if (settings.sfx) scoreCue(result >= 85);
+      };
+      instance.onerror = (event) => {
+        setListening(false);
+        setMessage(event.error === "not-allowed"
+          ? "麦克风权限未开启，请允许词光使用麦克风。"
+          : "这次没有听清，请检查麦克风后再试一次。");
+      };
+      instance.onend = () => setListening(false);
+      instance.start();
+    } catch {
+      setListening(false);
+      setMessage("暂时无法启动麦克风，请检查浏览器权限后重试。");
+    }
+  };
+
+  const next = () => {
+    stop();
+    stopAudio();
+    store.progress((p) => ({
+      ...p,
+      practiceRounds: [...p.practiceRounds, {
+        at: Date.now(),
+        mode: "sentence-read-along" as const,
+        items: 1,
+        correct: scoreRef.current !== null && scoreRef.current >= 85 ? 1 : 0,
+        duration: Math.max(0, Math.round(elapsed())),
+      }].slice(-1000),
+    }));
+    advance(elapsed());
+  };
+
+  if (!entry || !entry.ex[0]) return <span className="spinner" />;
+  const example = entry.ex[0];
+  return (
+    <div className="intro sentence-journey-step">
+      <p className="stage-label"><span className="dot dot-new" /> 今日例句跟读</p>
+      <section className="panel sentence-read-along">
+        <p className="eyebrow">SPEAK ALOUD · DAILY SENTENCE</p>
+        <h2 className="display" lang="en">{example.en}</h2>
+        <p className="lede">{example.zh}</p>
+        <div className="read-along-controls">
+          <Speak url={null} text={example.en} accent={settings.accent} label="听标准朗读" />
+          {SpeechRecognition ? (
+            <button type="button" className={`btn ${listening ? "btn-terra" : "btn-ghost"}`} onClick={listening ? stop : start} aria-pressed={listening}>
+              {listening ? <MicOff size={17} /> : <Mic size={17} />} {listening ? "停止" : "我来跟读"}
+            </button>
+          ) : <span className="muted">当前浏览器不支持自动识别，可听标准朗读后自行练习。</span>}
+        </div>
+        {score !== null && (
+          <div className={`read-along-score ${score >= 85 ? "is-high" : score >= 70 ? "is-mid" : "is-practice"}`} role="status" aria-live="polite">
+            <div className="read-along-score-number"><strong>{score}</strong><span>分</span></div>
+            <div className="read-along-score-copy"><b>{score >= 90 ? "太棒了！" : score >= 70 ? "继续加油！" : "再试一次！"}</b><span>本次语音识别匹配度</span></div>
+          </div>
+        )}
+        {heard && <p className="read-along-heard">识别结果：{heard}</p>}
+        {message && <p className="read-along-message" role="status">{message}</p>}
+        <p className="read-along-privacy">评分依据语音识别文本与例句的匹配程度，不代表专业发音测评；词光不会保存录音。</p>
+      </section>
+      <footer className="learn-actions">
+        <button className="btn btn-primary btn-xl" onClick={next}>完成跟读，继续 <ArrowRight size={20} /></button>
+      </footer>
+    </div>
+  );
 }
 
 function Intro({ step }: { step: Step }) {
