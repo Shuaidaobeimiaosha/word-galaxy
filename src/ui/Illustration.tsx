@@ -49,7 +49,7 @@ const WORD_ART: Record<string, string> = {
   pipa: "🎸", taijiquan: "🥋", mule: "🐴", cheetah: "🐆",
   "dining hall": "🍽️", factory: "🏭", "factory worker": "👷",
   "office worker": "🧑‍💼", "delivery worker": "🛵", "police officer": "👮",
-  "pe class": "⚽", work: "🧑‍🔧", center: "🎯", check: "☑️",
+  work: "🧑‍🔧", center: "🎯", check: "☑️",
   happy: "😊", sad: "😢", bored: "😑", "hard-working": "💪",
   inspiring: "🌟", beautiful: "🌸", ate: "🍽️", took: "📸", was: "🕰️",
   went: "🚶", woke: "⏰", wore: "👕", cleaned: "🧹", drank: "🥤",
@@ -96,6 +96,7 @@ export function Illustration({
   word,
   meaning = "",
   topic = 0,
+  topicName = "daily",
   className = "",
   eager = false,
   alt,
@@ -104,6 +105,7 @@ export function Illustration({
   word: string;
   meaning?: string;
   topic?: number;
+  topicName?: string;
   className?: string;
   eager?: boolean;
   alt?: string;
