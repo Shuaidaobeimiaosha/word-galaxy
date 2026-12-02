@@ -392,6 +392,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const [value, setValue] = useState("");
   // Running totals live in a ref so every keystroke is counted exactly once.
   const totalsRef = useRef({ typed: 0, correct: 0, accepted: 0, ms: 0, solved: 0 });
+  const resultsRef = useRef<Array<{ prompt: string; answer: string; correct: boolean }>>([]);
   const [totals, setTotals] = useState(totalsRef.current);
   const [done, setDone] = useState(false);
   const started = useRef<number | null>(null);
@@ -399,6 +400,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const input = useRef<HTMLInputElement>(null);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
+  const answerTarget = mode === "dictation" ? target.replace(/\s/g, "") : target;
 
   useEffect(() => {
     setValue("");
@@ -416,25 +418,27 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
   const onChange = (next: string) => {
     if (done) return;
     if (started.current === null && next) started.current = performance.now();
-    const d = typingDelta(value, next, target);
+    const answer = mode === "dictation" ? next.replace(/\s/g, "") : next;
+    const d = typingDelta(value, answer, answerTarget);
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
     totalsRef.current = { ...t, typed: t.typed + d.total, correct: t.correct + d.correct };
     setTotals(totalsRef.current);
-    setValue(next);
-    if (itemFinished.current || clean(next).length < clean(target).length) return;
-    const correct = same(next.trimEnd(), target);
+    setValue(answer);
+    if (itemFinished.current || clean(answer).length < clean(answerTarget).length) return;
+    const correct = same(answer.trimEnd(), answerTarget);
     itemFinished.current = true;
     if (!correct) {
       store.progress((p) => recordMistakeAnswer(p, e.id, false));
     }
     if (correct) store.progress((p) => recordMistakeAnswer(p, e.id, true));
-    finishItem(next, correct);
+    finishItem(answer, correct);
   };
 
   const finishItem = (final: string, correct: boolean) => {
     const ms = started.current ? performance.now() - started.current : 0;
-    const accepted = correct ? correctCharacterCount(final, target) : 0;
+    const accepted = correct ? correctCharacterCount(final, answerTarget) : 0;
+    resultsRef.current.push({ prompt: target, answer: final, correct });
     if (settings.sfx && correct) void cue("correct");
     const t = totalsRef.current;
     const nt = { ...t, accepted: t.accepted + accepted, ms: t.ms + ms, solved: t.solved + (correct ? 1 : 0) };
@@ -444,23 +448,33 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
       setDone(true);
       const m = typingMetrics(nt.correct, nt.typed, nt.accepted, nt.ms);
       const typingMode = mode as "word" | "sentence" | "dictation" | "spell";
-      store.progress((p) => ({ ...p, typing: [...p.typing, { at: Date.now(), mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500), practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: typingMode, items: entries.length, correct: nt.solved, duration: Math.max(0, Math.round(nt.ms / 1000)) }].slice(-1000) }));
+      const completedAt = Date.now();
+      store.progress((p) => ({ ...p, typing: [...p.typing, { at: completedAt, mode: typingMode, items: entries.length, wpm: m.wpm, accuracy: m.accuracy }].slice(-500), practiceRounds: [...p.practiceRounds, { at: completedAt, mode: typingMode, items: entries.length, correct: nt.solved, duration: Math.max(0, Math.round(nt.ms / 1000)), ...(mode === "dictation" ? { results: resultsRef.current } : {}) }].slice(-1000) }));
     } else window.setTimeout(() => setI(i + 1), 260);
   };
 
   const m = typingMetrics(totals.correct, totals.typed, totals.accepted, totals.ms);
   const chars = Array.from(target);
   const typed = Array.from(value);
+  let typedIndex = 0;
 
   if (done)
     return (
       <div className="page practice">
         <section className="panel typing-done">
-          <p className="eyebrow">本轮完成</p>
+          <p className="eyebrow">{mode === "dictation" ? "句子听写 · 本轮总结" : "本轮完成"}</p>
           <h1 className="display">
-            {m.wpm} <small>WPM</small>
+            {mode === "dictation" ? `${Math.round((totals.solved / entries.length) * 100)}%` : <>{m.wpm} <small>WPM</small></>}
           </h1>
-          <p className="lede">准确率 {m.accuracy}% · {entries.length} 项</p>
+          <p className="lede">{mode === "dictation" ? `答对 ${totals.solved} / ${entries.length} 句 · 用时 ${Math.round(totals.ms / 1000)} 秒` : `准确率 ${m.accuracy}% · ${entries.length} 项`}</p>
+          {mode === "dictation" && <div className="dictation-review">
+            <h3>本次逐句回顾</h3>
+            {resultsRef.current.map((result, index) => <article className={`dictation-result ${result.correct ? "is-correct" : "is-wrong"}`} key={`${index}-${result.prompt}`}>
+              <div><b>第 {index + 1} 句</b><span>{result.correct ? "正确" : "需要订正"}</span></div>
+              <p lang="en">{result.prompt}</p>
+              <small>你的输入：{result.answer || "（未输入）"}</small>
+            </article>)}
+          </div>}
           <div className="summary-actions">
             <button className="btn btn-ghost" onClick={onExit}>
               返回
@@ -508,9 +522,12 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
         )}
         <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" || mode === "spell" ? "is-hidden" : ""}`} lang="en" aria-hidden="true">
           {chars.map((ch, k) => {
-            const t = typed[k];
-            const cls = t === undefined ? (k === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
-            const show = mode === "dictation" && t === undefined ? (ch === " " ? " " : /[A-Za-z]/.test(ch) ? "·" : ch) : ch;
+            const isSeparator = mode === "dictation" && /\s/.test(ch);
+            const answerIndex = typedIndex;
+            if (!isSeparator) typedIndex += 1;
+            const t = isSeparator ? undefined : typed[answerIndex];
+            const cls = isSeparator ? "is-space" : t === undefined ? (answerIndex === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
+            const show = mode === "dictation" && t === undefined && !isSeparator ? (/[A-Za-z]/.test(ch) ? "·" : ch) : ch;
             return (
               <span key={k} className={cls}>
                 {show}
@@ -523,6 +540,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
           className="typing-input"
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
+          onKeyDown={(ev) => { if (mode === "dictation" && ev.key === " ") ev.preventDefault(); }}
           autoFocus
           autoCapitalize="off"
           autoCorrect="off"
