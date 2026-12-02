@@ -49,7 +49,8 @@ export function Today() {
   const today = progress.days[dayKey()];
   const streak = streakOf(progress.days);
   const active = progress.session && !progress.session.finished ? progress.session : null;
-  const total = plan.due.length + plan.fresh.length;
+  const sentenceTasks = atlas.count > 0 ? 1 : 0;
+  const total = plan.due.length + plan.fresh.length + sentenceTasks;
   const goal = settings.dailyNew + Math.min(plan.due.length, 60);
   const doneToday = today?.r ?? 0;
 
@@ -109,8 +110,14 @@ export function Today() {
                     新词 <b>{plan.fresh.length}</b>
                   </>
                 )}
+                {(plan.due.length + plan.fresh.length > 0) && sentenceTasks > 0 && <i> · </i>}
+                {sentenceTasks > 0 && (
+                  <>
+                    例句跟读 <b>{sentenceTasks}</b>
+                  </>
+                )}
               </h2>
-              <p className="journey-lede">约 {plan.minutes} 分钟。先温故，再知新。</p>
+              <p className="journey-lede">约 {plan.minutes + sentenceTasks * 2} 分钟。先温故，再知新，最后开口读一句。</p>
             </>
           ) : (
             <>
