@@ -244,7 +244,11 @@ export function Galaxy({
     const p = local(e);
     const hitRadius = e.pointerType === "mouse" ? 16 : 52;
     const i = eng.pick(p.x, p.y, hitRadius);
-    if (i < 0) return;
+    if (i < 0) {
+      // A tap on empty space dismisses a touch preview without opening a word.
+      if (e.pointerType !== "mouse") setHover(null);
+      return;
+    }
     const ref = atlas.words[i];
     if (e.pointerType !== "mouse" && hover?.ref.id !== ref.id) {
       // First tap previews, second tap opens.
@@ -295,7 +299,11 @@ export function Galaxy({
           pointers.current.delete(e.pointerId);
           if (!pointers.current.size) drag.current = null;
         }}
-        onPointerLeave={() => {
+        onPointerLeave={(e) => {
+          // iPad Safari may emit pointerleave immediately after a touch.
+          // Keep the tapped word preview visible until another tap dismisses it
+          // or the learner taps the same star/card to open the entry.
+          if (e.pointerType !== "mouse") return;
           if (engine.current) engine.current.hover = -1;
           setHover(null);
         }}
