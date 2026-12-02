@@ -48,6 +48,7 @@ export interface PracticeRound {
   items: number;
   correct: number;
   duration: number;
+  results?: Array<{ prompt: string; answer: string; correct: boolean }>;
 }
 
 export interface Progress {
@@ -165,7 +166,10 @@ export function sanitizeProgress(v: unknown, datasetId: string): Progress {
       if (isObj(m) && num(m.wrong, 0) && num(m.correct, 0) && num(m.streak, 0, 5) && ["review", "learning", "mastered"].includes(m.status as string) && num(m.updatedAt, 0))
         out.mistakeStats[id] = { wrong: m.wrong as number, correct: m.correct as number, streak: m.streak as number, status: m.status as MistakeProgress["status"], updatedAt: m.updatedAt as number };
   if (Array.isArray(v.practiceRounds))
-    out.practiceRounds = v.practiceRounds.filter((r): r is PracticeRound => isObj(r) && num(r.at, 0) && ["word", "sentence", "dictation", "spell", "listen", "word-read-along", "sentence-read-along"].includes(r.mode as string) && num(r.items, 0) && num(r.correct, 0) && (r.correct as number) <= (r.items as number) && num(r.duration, 0)).slice(-1000);
+    out.practiceRounds = v.practiceRounds.filter((r): r is PracticeRound => isObj(r) && num(r.at, 0) && ["word", "sentence", "dictation", "spell", "listen", "word-read-along", "sentence-read-along"].includes(r.mode as string) && num(r.items, 0) && num(r.correct, 0) && (r.correct as number) <= (r.items as number) && num(r.duration, 0)).map((r) => ({
+      ...r,
+      ...(Array.isArray(r.results) ? { results: r.results.filter((item): item is { prompt: string; answer: string; correct: boolean } => isObj(item) && typeof item.prompt === "string" && typeof item.answer === "string" && typeof item.correct === "boolean").slice(0, 100) } : {}),
+    })) as PracticeRound[];
   if (isObj(v.days))
     for (const [k, d] of Object.entries(v.days))
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && isObj(d) && num(d.n, 0) && num(d.r, 0) && num(d.c, 0) && num(d.t, 0))
