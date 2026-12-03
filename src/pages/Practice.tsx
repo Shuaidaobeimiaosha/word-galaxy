@@ -554,15 +554,23 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   };
 
   const completeAnswer = (answer: string) => {
-    if (itemFinished.current || clean(answer).length < clean(answerTarget).length) return;
-    const correct = same(answer.trimEnd(), answerTarget);
+    // Sentence copy ignores spaces and punctuation for both the length gate
+    // and the comparison, so children never need to type them to advance.
+    const submitted = mode === "sentence"
+      ? answer.normalize("NFKC").replace(/[^a-zA-Z0-9]/g, "")
+      : answer;
+    const expected = mode === "sentence"
+      ? answerTarget.normalize("NFKC").replace(/[^a-zA-Z0-9]/g, "")
+      : answerTarget;
+    if (itemFinished.current || Array.from(submitted).length < Array.from(expected).length) return;
+    const correct = same(submitted.trimEnd(), expected);
     if (mode === "word" && !correct) return;
     itemFinished.current = true;
     if (!correct) {
       store.progress((p) => recordMistakeAnswer(p, e.id, false));
     }
     if (correct) store.progress((p) => recordMistakeAnswer(p, e.id, true));
-    finishItem(answer, correct);
+    finishItem(submitted, correct);
   };
 
   const finishItem = (final: string, correct: boolean) => {
