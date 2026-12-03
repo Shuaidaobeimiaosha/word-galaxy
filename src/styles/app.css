@@ -4516,3 +4516,40 @@ button:disabled {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+/* Four-stage report: make mistakes and corrections immediately scannable. */
+.journey-summary { max-width: 860px; }
+.journey-overview { display:grid; grid-template-columns:minmax(150px,.8fr) minmax(0,1.5fr); gap:14px; margin:22px 0 28px; text-align:left; }
+.journey-score,.journey-overview-stats>div { border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); }
+.journey-score { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:18px 12px; }
+.journey-score>span:first-child { color:var(--muted); font-size:13px; }
+.journey-score>strong { color:var(--ink); font-size:clamp(42px,8vw,62px); line-height:1.05; }
+.journey-score>strong small { font-size:.42em; }
+.journey-score>span:last-child { color:var(--muted); font-size:11px; text-align:center; }
+.journey-overview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.journey-overview-stats>div { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:12px 6px; }
+.journey-overview-stats strong { color:var(--ink); font-size:clamp(21px,4vw,30px); font-variant-numeric:tabular-nums; }
+.journey-overview-stats span { color:var(--muted); font-size:12px; }
+.journey-overview-stats .is-correct strong { color:#27845b; }
+.journey-overview-stats .is-wrong strong { color:#c34b4b; }
+.journey-results { display:grid; gap:14px; text-align:left; }
+.journey-result { min-width:0; padding:16px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--card); }
+.journey-result-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.journey-result-head>b { color:var(--ink); font-size:16px; }
+.journey-result-head>strong { color:#27845b; font-size:18px; }
+.journey-result-head>strong.has-wrong { color:#c34b4b; }
+.journey-stage-stats { display:flex; flex-wrap:wrap; gap:8px 16px; margin:10px 0 0; color:var(--muted); font-size:12px; }
+.journey-stage-stats .is-correct { color:#27845b; font-weight:650; }
+.journey-stage-stats .is-wrong { color:#c34b4b; font-weight:700; }
+.journey-answer-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px; }
+.journey-answer { min-width:0; padding:11px 12px; border:1px solid var(--line); border-left:4px solid #27845b; border-radius:10px; background:color-mix(in srgb,#27845b 5%,var(--card)); }
+.journey-answer.is-wrong { border-color:color-mix(in srgb,#c34b4b 34%,var(--line)); border-left-color:#c34b4b; background:color-mix(in srgb,#c34b4b 7%,var(--card)); }
+.journey-answer-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.journey-answer-top>b { color:var(--muted); font-size:12px; }
+.journey-answer-top>strong { color:#27845b; font-size:12px; }
+.journey-answer.is-wrong .journey-answer-top>strong { color:#c34b4b; }
+.journey-answer-values { display:grid; grid-template-columns:64px minmax(0,1fr); gap:5px 8px; align-items:baseline; }
+.journey-answer-values>span { color:var(--muted); font-size:11px; }
+.journey-answer-values>b { min-width:0; color:#27845b; font-size:15px; overflow-wrap:anywhere; }
+.journey-answer.is-wrong .journey-answer-values>b:first-of-type { color:#c34b4b; }
+.journey-answer-values>b.expected-answer { color:#27845b; }
+@media (max-width:560px) { .journey-overview { grid-template-columns:1fr; } .journey-score { padding:14px 10px; } .journey-overview-stats { gap:7px; } .journey-result { padding:13px 11px; } .journey-answer-list { grid-template-columns:1fr; } }
