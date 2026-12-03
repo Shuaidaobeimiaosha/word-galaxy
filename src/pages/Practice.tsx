@@ -604,6 +604,10 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
         </p>
         <input
           ref={input}
+          type="text"
+          inputMode="text"
+          enterKeyHint={mode === "spell" ? "done" : "next"}
+          placeholder="键盘输入，或用 Apple Pencil 书写"
           className="typing-input"
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
@@ -622,7 +626,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           aria-label="在这里输入"
         />
         <p className="muted typing-help">
-          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。拼写完成后按回车进入下一项。" : "直接开始输入，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
+          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。拼写完成后按回车进入下一项。" : "可用键盘输入，也可用 Apple Pencil 手写；全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
     </div>
