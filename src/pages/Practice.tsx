@@ -655,14 +655,14 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
         {mode === "spell" && (
           <button
             type="button"
-            className="btn btn-primary btn-xl"
+            className="btn btn-primary btn-xl spell-next-button"
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
               // Read the live input value: iPadOS Scribble can update the native
               // input just before React has committed its controlled state.
               const liveValue = input.current?.value ?? value;
-              const answer = liveValue.normalize("NFKC").replace(/[\\s\\u200B-\\u200D\\uFEFF]/g, "");
+              const answer = liveValue.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
               setValue(answer);
               if (!clean(answer).length || clean(answer).length < clean(answerTarget).length) return;
               completeAnswer(answer);
