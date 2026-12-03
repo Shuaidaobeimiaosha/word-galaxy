@@ -495,7 +495,8 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const composing = useRef(false);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
-  // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。\n  const answerTarget = mode === "dictation" || mode === "word" ? target.replace(/\s/g, "") : target;
+  // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。
+  const answerTarget = mode === "dictation" || mode === "word" ? target.replace(/\s/g, "") : target;
 
   useEffect(() => {
     setValue("");
