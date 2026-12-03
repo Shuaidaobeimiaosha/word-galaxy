@@ -491,7 +491,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const composing = useRef(false);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
-  const answerTarget = mode === "dictation" ? target.replace(/\s/g, "") : target;
+  // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。\n  const answerTarget = mode === "dictation" || mode === "word" ? target.replace(/\s/g, "") : target;
 
   useEffect(() => {
     setValue("");
@@ -626,7 +626,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
         )}
         <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-hidden" : mode === "spell" ? "is-spell-slots" : ""}`} style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px` } : undefined} lang="en" aria-hidden="true">
           {chars.map((ch, k) => {
-            const isSeparator = mode === "dictation" && /\s/.test(ch);
+            const isSeparator = (mode === "dictation" || mode === "word") && /\s/.test(ch);
             const answerIndex = typedIndex;
             if (!isSeparator) typedIndex += 1;
             const t = isSeparator ? undefined : typed[answerIndex];
