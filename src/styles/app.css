@@ -2847,6 +2847,18 @@ code {
 .practice-grid .muted {
   margin-top: 10px;
 }
+.practice-group-title {
+  font-size: clamp(20px, 2.4vw, 24px);
+  line-height: 1.35;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+.practice-group-required {
+  color: var(--sage-ink);
+}
+.practice-group-optional {
+  color: var(--ochre);
+}
 @media (min-width: 900px) {
   .practice-grid {
     grid-template-columns: 1.4fr 1fr;
