@@ -16,7 +16,7 @@ import { Illustration } from "../ui/Illustration";
 type Mode = "word" | "sentence" | "dictation" | "listen" | "spell" | "read-along";
 type Source = "recent" | "mistakes" | "saved" | "path";
 type PracticeAnswerResult = { prompt: string; answer: string; correct: boolean };
-type PracticeStageResult = { mode: string; title: string; items: number; correct: number; accuracy: number; wpm?: number; duration: number; answers?: PracticeAnswerResult[] };
+type PracticeStageResult = { mode: string; title: string; items: number; correct: number; accuracy?: number; wpm?: number; duration: number; answers?: PracticeAnswerResult[] };
 const JOURNEY_MODES: Mode[] = ["word", "listen", "read-along", "spell"];
 
 const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
@@ -179,8 +179,10 @@ export function Practice() {
 
 
 function PracticeJourneySummary({ results, onExit, onAgain }: { results: PracticeStageResult[]; onExit: () => void; onAgain: () => void }) {
-  const totalItems = results.reduce((sum, result) => sum + result.items, 0);
-  const totalCorrect = results.reduce((sum, result) => sum + result.correct, 0);
+  // 单词模块必须答对才能进入下一题，因此不纳入正确率统计。
+  const scoredResults = results.filter((result) => result.mode !== "word");
+  const totalItems = scoredResults.reduce((sum, result) => sum + result.items, 0);
+  const totalCorrect = scoredResults.reduce((sum, result) => sum + result.correct, 0);
   const totalDuration = results.reduce((sum, result) => sum + result.duration, 0);
   const accuracy = totalItems ? Math.round((totalCorrect / totalItems) * 100) : 0;
   return (
@@ -189,12 +191,12 @@ function PracticeJourneySummary({ results, onExit, onAgain }: { results: Practic
         <p className="eyebrow">FOUR-STAGE PRACTICE · 综合练习报告</p>
         <h1 className="display">本轮练习完成</h1>
         <div className="journey-total">{accuracy}<small>%</small></div>
-        <p className="lede">综合正确率 · {totalCorrect}/{totalItems} 项答对 · 用时 {Math.floor(totalDuration / 60)}分{totalDuration % 60}秒</p>
+        <p className="lede">综合正确率（不含单词模块）· {totalCorrect}/{totalItems} 项答对 · 用时 {Math.floor(totalDuration / 60)}分{totalDuration % 60}秒</p>
         <div className="journey-results">
           {results.map((result) => (
             <article className="journey-result" key={result.mode}>
-              <div><b>{result.title}</b><strong>{result.accuracy}%</strong></div>
-              <p>答对 {result.correct}/{result.items} 项 · 用时 {Math.floor(result.duration / 60)}分{result.duration % 60}秒{result.wpm ? " · " + result.wpm + " WPM" : ""}</p>
+              <div><b>{result.title}</b><strong>{result.mode === "word" ? "全部完成" : `${result.accuracy ?? 0}%`}</strong></div>
+              <p>{result.mode === "word" ? `完成 ${result.items} 个单词` : `答对 ${result.correct}/${result.items} 项`} · 用时 {Math.floor(result.duration / 60)}分{result.duration % 60}秒{result.wpm ? " · " + result.wpm + " WPM" : ""}</p>
               {result.answers && (result.mode === "word" || result.mode === "listen" || result.mode === "spell") && (
                 <div className="journey-answer-list">
                   {result.answers.map((answer, index) => (
@@ -544,7 +546,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           <h1 className="display">
             {mode === "dictation" || mode === "spell" ? `${Math.round((totals.solved / entries.length) * 100)}%` : <>{m.wpm} <small>WPM</small></>}
           </h1>
-          <p className="lede">{mode === "dictation" ? `答对 ${totals.solved} / ${entries.length} 句 · 用时 ${Math.round(totals.ms / 1000)} 秒` : mode === "spell" ? `答对 ${totals.solved} / ${entries.length} 个单词 · 用时 ${Math.round(totals.ms / 1000)} 秒` : `准确率 ${m.accuracy}% · ${entries.length} 项`}</p>
+          <p className="lede">{mode === "word" ? `全部完成 ${entries.length} 个单词 · 用时 ${Math.round(totals.ms / 1000)} 秒` : mode === "dictation" ? `答对 ${totals.solved} / ${entries.length} 句 · 用时 ${Math.round(totals.ms / 1000)} 秒` : mode === "spell" ? `答对 ${totals.solved} / ${entries.length} 个单词 · 用时 ${Math.round(totals.ms / 1000)} 秒` : `准确率 ${m.accuracy}% · ${entries.length} 项`}</p>
           {(mode === "dictation" || mode === "spell") && <div className="dictation-review">
             <h3>{mode === "spell" ? "本次逐词回顾" : "本次逐句回顾"}</h3>
             {resultsRef.current.map((result, index) => <article className={`dictation-result ${result.correct ? "is-correct" : "is-wrong"}`} key={`${index}-${result.prompt}`}>
@@ -555,7 +557,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           </div>}
           <div className="summary-actions">
             <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
-            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, accuracy: Math.round((totals.solved / entries.length) * 100), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
+            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, ...(mode === "word" ? {} : { accuracy: Math.round((totals.solved / entries.length) * 100) }), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
               {mode === "spell" ? "查看综合成绩" : "进入下一板块"}
             </button>
           </div>
@@ -574,7 +576,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           <span style={{ width: `${(i / entries.length) * 100}%` }} />
         </div>
         <span className="typing-meter">
-          <b>{m.wpm}</b> WPM · <b>{m.accuracy}%</b>
+          {mode === "word" ? <><b>{m.wpm}</b> WPM</> : <><b>{m.wpm}</b> WPM · <b>{m.accuracy}%</b></>}
         </span>
       </header>
       <section className="typing-stage" onClick={() => input.current?.focus()}>
