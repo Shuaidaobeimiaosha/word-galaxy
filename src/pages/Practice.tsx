@@ -667,8 +667,8 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
             // Never reveal the target character in an empty or incorrect slot.
             const show = mode === "spell"
               ? (t ?? "")
-              : mode === "dictation" && t === undefined && !isSeparator
-                ? (/[A-Za-z]/.test(ch) ? "·" : ch)
+              : mode === "dictation"
+                ? (t ?? (/[A-Za-z]/.test(ch) ? "·" : ch))
                 : ch;
             return (
               <span key={k} className={cls}>
