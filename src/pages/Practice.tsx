@@ -504,6 +504,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const completeAnswer = (answer: string) => {
     if (itemFinished.current || clean(answer).length < clean(answerTarget).length) return;
     const correct = same(answer.trimEnd(), answerTarget);
+    if (mode === "word" && !correct) return;
     itemFinished.current = true;
     if (!correct) {
       store.progress((p) => recordMistakeAnswer(p, e.id, false));
@@ -640,7 +641,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           aria-label="在这里输入"
         />
         <p className="muted typing-help">
-          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。拼写完成后按回车进入下一项。" : "可用键盘输入，也可用 Apple Pencil 手写；全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
+          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。可用 Apple Pencil 修改字母，确认后按回车进入下一项。" : "可用键盘或 Apple Pencil 手写；写错可在原位置修改，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
     </div>
