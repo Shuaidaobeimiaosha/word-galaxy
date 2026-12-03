@@ -99,7 +99,7 @@ export function Practice() {
   const start = async () => {
     // Preserve the tap's audio activation before awaiting vocabulary downloads.
     unlockAudio();
-    const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
+    const ids = source === "path" ? pool.slice(0, practiceWords) : practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
     if (!entries.length) return;
     if (mode === "listen") setListenRound({ entries, key: Date.now() });
