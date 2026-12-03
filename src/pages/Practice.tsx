@@ -184,10 +184,11 @@ export function Practice() {
 
 
 function PracticeJourneySummary({ results, onExit, onAgain }: { results: PracticeStageResult[]; onExit: () => void; onAgain: () => void }) {
-  // 单词模块必须答对才能进入下一题，因此不纳入正确率统计。
+  // 单词模块必须答对才能进入下一题，因此不纳入综合正确率。
   const scoredResults = results.filter((result) => result.mode !== "word");
   const totalItems = scoredResults.reduce((sum, result) => sum + result.items, 0);
   const totalCorrect = scoredResults.reduce((sum, result) => sum + result.correct, 0);
+  const totalWrong = Math.max(0, totalItems - totalCorrect);
   const totalDuration = results.reduce((sum, result) => sum + result.duration, 0);
   const accuracy = totalItems ? Math.round((totalCorrect / totalItems) * 100) : 0;
   return (
@@ -195,31 +196,42 @@ function PracticeJourneySummary({ results, onExit, onAgain }: { results: Practic
       <section className="panel typing-done journey-summary">
         <p className="eyebrow">FOUR-STAGE PRACTICE · 综合练习报告</p>
         <h1 className="display">本轮练习完成</h1>
-        <div className="journey-total">{accuracy}<small>%</small></div>
-        <p className="lede">综合正确率（不含单词模块）· {totalCorrect}/{totalItems} 项答对 · 用时 {Math.floor(totalDuration / 60)}分{totalDuration % 60}秒</p>
+        <div className="journey-overview">
+          <div className="journey-score"><span>综合正确率</span><strong>{accuracy}<small>%</small></strong><span>不含必须答对的「单词」模块</span></div>
+          <div className="journey-overview-stats">
+            <div className="is-correct"><strong>{totalCorrect}</strong><span>答对</span></div>
+            <div className="is-wrong"><strong>{totalWrong}</strong><span>答错</span></div>
+            <div><strong>{Math.floor(totalDuration / 60)}:{String(totalDuration % 60).padStart(2, "0")}</strong><span>总用时</span></div>
+          </div>
+        </div>
         <div className="journey-results">
-          {results.map((result) => (
-            <article className="journey-result" key={result.mode}>
-              <div><b>{result.title}</b><strong>{result.mode === "word" ? "全部完成" : `${result.accuracy ?? 0}%`}</strong></div>
-              <p>{result.mode === "word" ? `完成 ${result.items} 个单词` : `答对 ${result.correct}/${result.items} 项`} · 用时 {Math.floor(result.duration / 60)}分{result.duration % 60}秒{result.wpm ? " · " + result.wpm + " WPM" : ""}</p>
-              {result.answers && (result.mode === "word" || result.mode === "listen" || result.mode === "spell") && (
-                <div className="journey-answer-list">
-                  {result.answers.map((answer, index) => (
-                    <div className={`journey-answer ${answer.correct ? "is-correct" : "is-wrong"}`} key={`${result.mode}-${index}`}>
-                      <span>第 {index + 1} 题</span>
-                      <span>你的答案：<b lang="en">{answer.answer || "（未作答）"}</b></span>
-                      <span>正确答案：<b lang="en">{answer.prompt}</b></span>
-                    </div>
-                  ))}
+          {results.map((result) => {
+            const wrong = result.answers?.filter((answer) => !answer.correct).length ?? Math.max(0, result.items - result.correct);
+            const right = result.answers?.filter((answer) => answer.correct).length ?? result.correct;
+            return (
+              <article className="journey-result" key={result.mode}>
+                <div className="journey-result-head"><b>{result.title}</b><strong className={wrong ? "has-wrong" : "all-correct"}>{result.mode === "word" ? "全部完成" : `${result.accuracy ?? 0}%`}</strong></div>
+                <div className="journey-stage-stats">
+                  <span className="is-correct">✓ 答对 {result.mode === "word" ? result.items : right}</span>
+                  {result.mode !== "word" && <span className={wrong ? "is-wrong" : "is-correct"}>{wrong ? "✕" : "✓"} 答错 {wrong}</span>}
+                  <span>用时 {Math.floor(result.duration / 60)}分{result.duration % 60}秒</span>
+                  {!!result.wpm && <span>{result.wpm} WPM</span>}
                 </div>
-              )}
-            </article>
-          ))}
+                {result.answers && (result.mode === "word" || result.mode === "listen" || result.mode === "spell") && (
+                  <div className="journey-answer-list">
+                    {result.answers.map((answer, index) => (
+                      <div className={"journey-answer " + (answer.correct ? "is-correct" : "is-wrong")} key={`${result.mode}-${index}`}>
+                        <div className="journey-answer-top"><b>第 {index + 1} 题</b><strong>{answer.correct ? "✓ 正确" : "✕ 答错"}</strong></div>
+                        <div className="journey-answer-values"><span>你的答案</span><b lang="en">{answer.answer || "（未作答）"}</b>{!answer.correct && <><span>正确答案</span><b className="expected-answer" lang="en">{answer.prompt}</b></>}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
-        <div className="summary-actions">
-          <button className="btn btn-ghost" onClick={onExit}>返回练习</button>
-          <button className="btn btn-primary btn-xl" onClick={onAgain}><RotateCcw size={18} /> 再来一轮</button>
-        </div>
+        <div className="summary-actions"><button className="btn btn-ghost" onClick={onExit}>返回练习</button><button className="btn btn-primary btn-xl" onClick={onAgain}><RotateCcw size={18} /> 再来一轮</button></div>
       </section>
     </div>
   );
