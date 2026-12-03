@@ -530,7 +530,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
             // In single-word dictation, render only the child's own keystrokes.
             // Never reveal the target character in an empty or incorrect slot.
             const show = mode === "spell"
-              ? (t ?? "\\u00a0")
+              ? (t ?? "")
               : mode === "dictation" && t === undefined && !isSeparator
                 ? (/[A-Za-z]/.test(ch) ? "·" : ch)
                 : ch;
