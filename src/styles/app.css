@@ -3123,6 +3123,18 @@ code {
   padding-bottom: 0.02em;
   vertical-align: baseline;
 }
+.typing-text.is-dictation-slots {
+  color: var(--ink-3);
+  font-weight: 600;
+  line-height: 1.7;
+}
+.typing-text.is-dictation-slots .is-dictation-typed {
+  color: var(--terra);
+  background: var(--terra-soft);
+  font-weight: 800;
+  border-radius: 4px;
+  padding: 0 1px;
+}
 .typing-text .is-ok {
   color: var(--ink);
 }
