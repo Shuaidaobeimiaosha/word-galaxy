@@ -1,5 +1,5 @@
 import { Download, RotateCcw, Upload, Volume2, X } from "lucide-react";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useAtlas } from "../atlas/context";
 import { play } from "../lib/audio";
 import "../styles/mistakes.css";
@@ -14,6 +14,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
   const settings = useStore((s) => s.settings);
   const saveError = useStore((s) => s.saveError);
   const file = useRef<HTMLInputElement>(null);
+  const [mistakeTab, setMistakeTab] = useState<"review" | "learning" | "mastered">("review");
 
   const stats = useMemo(() => {
     const cards = Object.values(progress.cards);
@@ -76,6 +77,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
     out[status]++;
     return out;
   }, { review: 0, learning: 0, mastered: 0 });
+  const visibleMistakeWords = mistakeWords.filter((word) => (progress.mistakeStats[word.id]?.status ?? "review") === mistakeTab);
 
   return (
     <div className="page me">
@@ -147,9 +149,20 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
             只练错词
           </a>
         </div>
-        {mistakeWords.length ? (
+        <div className="mistake-tabs" role="tablist" aria-label="错词状态">
+          {([
+            ["review", "待复习"],
+            ["learning", "正在掌握"],
+            ["mastered", "已掌握"],
+          ] as const).map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={mistakeTab === key} className={mistakeTab === key ? "is-active" : ""} onClick={() => setMistakeTab(key)}>
+              {label}<span>{mistakeCounts[key]}</span>
+            </button>
+          ))}
+        </div>
+        {visibleMistakeWords.length ? (
           <ul className="mistake-list">
-            {mistakeWords.map((word) => (
+            {visibleMistakeWords.map((word) => (
               <li key={word.id}>
                 <a className="mistake-word" href={`#/me?w=${encodeURIComponent(word.id)}`}>
                   <b lang="en">{word.word}</b>
@@ -166,7 +179,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
             ))}
           </ul>
         ) : (
-          <p className="mistake-empty">这里还没有错词。完成听音辨词或拼写练习后，答错的单词会自动出现在这里。</p>
+          <p className="mistake-empty">{mistakeTab === "review" ? "太好了！当前没有待复习的错词。" : mistakeTab === "learning" ? "当前没有正在掌握的单词。" : "还没有已掌握的错词，连续答对 5 次后会显示在这里。"}</p>
         )}
       </section>
 
