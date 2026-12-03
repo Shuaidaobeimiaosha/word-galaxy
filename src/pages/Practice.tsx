@@ -43,14 +43,25 @@ export function Practice() {
   const [listenRound, setListenRound] = useState<{ entries: Entry[]; key: number } | null>(null);
   const [readRound, setReadRound] = useState<{ entries: Entry[]; key: number } | null>(null);
 
+  // 错词强化只包含尚未掌握的错词；掌握状态由所有客观单词答题模式共同更新。
+  const mistakePool = useMemo(
+    () => progress.mistakes.filter((id) => progress.mistakeStats[id]?.status !== "mastered" && atlas.byId.has(id)),
+    [atlas, progress.mistakes, progress.mistakeStats],
+  );
+  const mistakeCounts = useMemo(() => ({
+    review: mistakePool.filter((id) => (progress.mistakeStats[id]?.status ?? "review") === "review").length,
+    learning: mistakePool.filter((id) => progress.mistakeStats[id]?.status === "learning").length,
+    mastered: progress.mistakes.filter((id) => progress.mistakeStats[id]?.status === "mastered" && atlas.byId.has(id)).length,
+  }), [atlas, mistakePool, progress.mistakes, progress.mistakeStats]);
+
   const pool = useMemo(() => {
     const learned = Object.entries(progress.cards)
       .sort((a, b) => (b[1].last ?? 0) - (a[1].last ?? 0))
       .map(([id]) => id);
     const ids =
-      source === "recent" ? learned : source === "mistakes" ? progress.mistakes.filter((id) => progress.mistakeStats[id]?.status !== "mastered") : source === "saved" ? progress.bookmarks : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
+      source === "recent" ? learned : source === "mistakes" ? mistakePool : source === "saved" ? progress.bookmarks : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
     return ids.filter((id) => atlas.byId.has(id));
-  }, [atlas, progress.cards, progress.mistakes, progress.mistakeStats, progress.bookmarks, source, startLevel]);
+  }, [atlas, progress.cards, progress.bookmarks, source, startLevel, mistakePool]);
 
   const start = async () => {
     const ids = practiceBatch(pool, hashSeed(String(Date.now())));
@@ -70,9 +81,9 @@ export function Practice() {
   return (
     <div className="page practice">
       <header className="page-head">
-        <p className="eyebrow">练习 · Practice Studio</p>
-        <h1 className="display">让耳朵，也记住它们。</h1>
-        <p className="lede">听音辨词与听写练习，帮助孩子建立声音和单词之间的联系。</p>
+        <p className="eyebrow">{source === "mistakes" ? "错词强化 · MISTAKE BOOST" : "练习 · Practice Studio"}</p>
+        <h1 className="display">{source === "mistakes" ? "把不熟悉的词，逐个变熟悉。" : "让耳朵，也记住它们。"}</h1>
+        <p className="lede">{source === "mistakes" ? "本模式只练尚未掌握的错词。无论在今日学习还是专项练习中答对，掌握进度都会同步更新。" : "听音辨词与听写练习，帮助孩子建立声音和单词之间的联系。"}</p>
       </header>
       <div className="practice-grid">
         <section className="panel">
@@ -102,7 +113,10 @@ export function Practice() {
               ))}
             </div>
           </div>
-          <h3 className="eyebrow">词来自</h3>
+          {source === "mistakes" && <div className="mistake-status-counts" aria-live="polite">
+            <span>待复习 {mistakeCounts.review}</span><span>正在掌握 {mistakeCounts.learning}</span><span>本次已掌握 {mistakeCounts.mastered}</span>
+          </div>}
+          <h3 className="eyebrow">{source === "mistakes" ? "强化方式" : "词来自"}</h3>
           <div className="segmented segmented-wide">
             {SOURCES.map(([k, label]) => (
               <button key={k} className={source === k ? "is-on" : ""} onClick={() => setSource(k)} aria-pressed={source === k}>
@@ -115,10 +129,10 @@ export function Practice() {
               ? source === "path"
                 ? "从学习路线的前 400 个词里随机抽 10 个。"
                 : `可练 ${pool.length} 个词，每轮随机 10 个。`
-              : "这里还没有词，先去学几个，或换个来源。"}
+              : source === "mistakes" ? "太好了！当前没有待强化的错词。已掌握的词会自动退出本模式。" : "这里还没有词，先去学几个，或换个来源。"}
           </p>
           <button className="btn btn-primary btn-xl" onClick={start} disabled={!pool.length}>
-            开始一轮
+            {source === "mistakes" ? "开始错词强化" : "开始一轮"}
           </button>
         </section>
         <section className="panel practice-side">
