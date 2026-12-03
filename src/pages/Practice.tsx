@@ -176,6 +176,36 @@ export function Practice() {
 
 
 
+
+function PracticeJourneySummary({ results, onExit, onAgain }: { results: PracticeStageResult[]; onExit: () => void; onAgain: () => void }) {
+  const totalItems = results.reduce((sum, result) => sum + result.items, 0);
+  const totalCorrect = results.reduce((sum, result) => sum + result.correct, 0);
+  const totalDuration = results.reduce((sum, result) => sum + result.duration, 0);
+  const accuracy = totalItems ? Math.round((totalCorrect / totalItems) * 100) : 0;
+  return (
+    <div className="page practice">
+      <section className="panel typing-done journey-summary">
+        <p className="eyebrow">FOUR-STAGE PRACTICE · 综合练习报告</p>
+        <h1 className="display">本轮练习完成</h1>
+        <div className="journey-total">{accuracy}<small>%</small></div>
+        <p className="lede">综合正确率 · {totalCorrect}/{totalItems} 项答对 · 用时 {Math.floor(totalDuration / 60)}分{totalDuration % 60}秒</p>
+        <div className="journey-results">
+          {results.map((result) => (
+            <article className="journey-result" key={result.mode}>
+              <div><b>{result.title}</b><strong>{result.accuracy}%</strong></div>
+              <p>答对 {result.correct}/{result.items} 项 · 用时 {Math.floor(result.duration / 60)}分{result.duration % 60}秒{result.wpm ? " · " + result.wpm + " WPM" : ""}</p>
+            </article>
+          ))}
+        </div>
+        <div className="summary-actions">
+          <button className="btn btn-ghost" onClick={onExit}>返回练习</button>
+          <button className="btn btn-primary btn-xl" onClick={onAgain}><RotateCcw size={18} /> 再来一轮</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 type SpeechResult = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
 type SpeechRecognitionLike = {
   lang: string;
