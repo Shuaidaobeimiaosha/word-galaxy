@@ -27,16 +27,17 @@ const OPTIONAL_MODES: [Mode, string, string, typeof Type][] = [
   ["dictation", "句子听写", "听声音，写下整句", Headphones],
 ];
 const SOURCES: [Source, string][] = [
-  ["recent", "最近学过"],
-  ["mistakes", "错词本"],
-  ["saved", "收藏"],
   ["path", "学习路线"],
+  ["mistakes", "错词本"],
+  ["recent", "最近学过"],
+  ["saved", "收藏"],
 ];
 
 export function Practice() {
   const atlas = useAtlas();
   const progress = useStore((s) => s.progress);
   const startLevel = useStore((s) => s.settings.startLevel);
+  const practiceWords = useStore((s) => s.settings.practiceWords);
   const [mode, setMode] = useState<Mode>("word");
   const [source, setSource] = useState<Source>(() => window.location.hash.includes("source=mistakes") ? "mistakes" : Object.keys(progress.cards).length ? "recent" : "path");
   const [round, setRound] = useState<{ entries: Entry[]; key: number } | null>(null);
@@ -64,7 +65,7 @@ export function Practice() {
   }, [atlas, progress.cards, progress.bookmarks, source, startLevel, mistakePool]);
 
   const start = async () => {
-    const ids = practiceBatch(pool, hashSeed(String(Date.now())));
+    const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
     if (!entries.length) return;
     if (mode === "listen") setListenRound({ entries, key: Date.now() });
@@ -116,7 +117,7 @@ export function Practice() {
           {source === "mistakes" && <div className="mistake-status-counts" aria-live="polite">
             <span>待复习 {mistakeCounts.review}</span><span>正在掌握 {mistakeCounts.learning}</span><span>本次已掌握 {mistakeCounts.mastered}</span>
           </div>}
-          <h3 className="eyebrow">{source === "mistakes" ? "强化方式" : "词来自"}</h3>
+          <h3 className="eyebrow practice-group-title practice-group-required" style={{ color: "var(--ochre)" }}>{source === "mistakes" ? "强化方式" : "词汇来自"}</h3>
           <div className="segmented segmented-wide">
             {SOURCES.map(([k, label]) => (
               <button key={k} className={source === k ? "is-on" : ""} onClick={() => setSource(k)} aria-pressed={source === k}>
@@ -127,8 +128,8 @@ export function Practice() {
           <p className="muted">
             {pool.length
               ? source === "path"
-                ? "从学习路线的前 400 个词里随机抽 10 个。"
-                : `可练 ${pool.length} 个词，每轮随机 10 个。`
+                ? `从学习路线的前 400 个词里随机抽 ${practiceWords} 个。`
+                : `可练 ${pool.length} 个词，每轮随机 ${Math.min(practiceWords, pool.length)} 个。`
               : source === "mistakes" ? "太好了！当前没有待强化的错词。已掌握的词会自动退出本模式。" : "这里还没有词，先去学几个，或换个来源。"}
           </p>
           <button className="btn btn-primary btn-xl" onClick={start} disabled={!pool.length}>
