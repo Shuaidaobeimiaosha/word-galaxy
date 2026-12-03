@@ -2895,6 +2895,10 @@ code {
   padding-inline: 12px;
   white-space: nowrap;
 }
+.practice-actions .btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
 @media (max-width: 420px) {
   .practice-actions {
     gap: 8px;
