@@ -15,7 +15,8 @@ import { Illustration } from "../ui/Illustration";
 
 type Mode = "word" | "sentence" | "dictation" | "listen" | "spell" | "read-along";
 type Source = "recent" | "mistakes" | "saved" | "path";
-type PracticeStageResult = { mode: string; title: string; items: number; correct: number; accuracy: number; wpm?: number; duration: number };
+type PracticeAnswerResult = { prompt: string; answer: string; correct: boolean };
+type PracticeStageResult = { mode: string; title: string; items: number; correct: number; accuracy: number; wpm?: number; duration: number; answers?: PracticeAnswerResult[] };
 const JOURNEY_MODES: Mode[] = ["word", "listen", "read-along", "spell"];
 
 const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
@@ -194,6 +195,17 @@ function PracticeJourneySummary({ results, onExit, onAgain }: { results: Practic
             <article className="journey-result" key={result.mode}>
               <div><b>{result.title}</b><strong>{result.accuracy}%</strong></div>
               <p>答对 {result.correct}/{result.items} 项 · 用时 {Math.floor(result.duration / 60)}分{result.duration % 60}秒{result.wpm ? " · " + result.wpm + " WPM" : ""}</p>
+              {result.answers && (result.mode === "word" || result.mode === "listen" || result.mode === "spell") && (
+                <div className="journey-answer-list">
+                  {result.answers.map((answer, index) => (
+                    <div className={`journey-answer ${answer.correct ? "is-correct" : "is-wrong"}`} key={`${result.mode}-${index}`}>
+                      <span>第 {index + 1} 题</span>
+                      <span>你的答案：<b lang="en">{answer.answer || "（未作答）"}</b></span>
+                      <span>正确答案：<b lang="en">{answer.prompt}</b></span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -372,6 +384,7 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
   const [done, setDone] = useState(false);
   const startedAt = useRef(Date.now());
   const recorded = useRef(false);
+  const answersRef = useRef<PracticeAnswerResult[]>([]);
   const entry = entries[i];
   const ref = atlas.byId.get(entry.id)!;
   const options = useMemo(() => distractors(atlas, ref, "listen", hashSeed(entry.id + String(i))).map((id) => atlas.byId.get(id)!).filter(Boolean), [atlas, entry.id, i]);
@@ -390,6 +403,7 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
 
   const choose = (id: string) => {
     const correct = id === entry.id;
+    answersRef.current.push({ prompt: entry.w, answer: options.find((option) => option.id === id)?.word ?? "", correct });
     store.progress((p) => recordMistakeAnswer(p, entry.id, correct));
     if (correct) {
       setScore((s) => s + 1);
@@ -409,7 +423,7 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
         <p className="lede">答对 {score} / {entries.length} 个单词</p>
         <div className="summary-actions">
           <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
-          <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode: "listen", title: "听音辨词", items: entries.length, correct: score, accuracy: Math.round((score / entries.length) * 100), duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) })}>进入下一板块</button>
+          <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode: "listen", title: "听音辨词", items: entries.length, correct: score, accuracy: Math.round((score / entries.length) * 100), duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)), answers: answersRef.current })}>进入下一板块</button>
         </div>
       </section>
     </div>
@@ -540,7 +554,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           </div>}
           <div className="summary-actions">
             <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
-            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, accuracy: Math.round((totals.solved / entries.length) * 100), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)) })} autoFocus>
+            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, accuracy: Math.round((totals.solved / entries.length) * 100), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
               {mode === "spell" ? "查看综合成绩" : "进入下一板块"}
             </button>
           </div>
