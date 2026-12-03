@@ -85,6 +85,8 @@ export async function loadOpenAtlas(): Promise<Atlas> {
         : null,
     audio(ref, kind) {
       const m = "media" in ref && typeof ref.media === "number" ? ref.media : (ref as Entry).m;
+      const localBit = kind === "uk" ? MEDIA.ukLocal : kind === "us" ? MEDIA.usLocal : 0;
+      if (localBit && m & localBit) return url(`audio/${kind}/${ref.id}.mp3`);
       const bit = MEDIA[kind];
       return m & bit ? mediaUrl(`audio/${kind}/${ref.id}.mp3`) : null;
     },
