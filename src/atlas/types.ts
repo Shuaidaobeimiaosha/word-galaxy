@@ -38,7 +38,7 @@ export interface Entry {
   media?: { img?: string | null; uk?: string | null; us?: string | null; ex?: string | null; ex2?: string | null };
 }
 
-export const MEDIA = { img: 1, uk: 2, us: 4, ex: 8, ex2: 16 } as const;
+export const MEDIA = { img: 1, uk: 2, us: 4, ex: 8, ex2: 16, ukLocal: 32, usLocal: 64 } as const;
 
 export interface WordRef {
   id: string;
