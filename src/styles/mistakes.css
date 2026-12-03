@@ -149,3 +149,46 @@
   .mistake-tabs button.is-active { font-size: 14px; }
   .mistake-tabs button span { font-size: 12px; }
 }
+
+/* Mistake status tabs: hollow when idle, solid when selected */
+.mistake-tabs button {
+  border: 1.5px solid currentColor;
+  background: transparent;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.mistake-tabs button:nth-child(1) { color: #b8322a; }
+.mistake-tabs button:nth-child(2) { color: #a85d08; }
+.mistake-tabs button:nth-child(3) { color: #247447; }
+.mistake-tabs button:nth-child(1) span,
+.mistake-tabs button:nth-child(2) span,
+.mistake-tabs button:nth-child(3) span {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.mistake-tabs button.is-active:nth-child(1) {
+  color: #fff;
+  border-color: #b8322a;
+  background: #b8322a;
+}
+.mistake-tabs button.is-active:nth-child(2) {
+  color: #fff;
+  border-color: #a85d08;
+  background: #a85d08;
+}
+.mistake-tabs button.is-active:nth-child(3) {
+  color: #fff;
+  border-color: #247447;
+  background: #247447;
+}
+.mistake-tabs button.is-active span {
+  color: #fff;
+  background: transparent;
+  border-color: rgba(255,255,255,.7);
+}
+.mistake-tabs button.is-active {
+  font-size: 16px;
+}
+.mistake-status.is-review { color: #b8322a; }
+.mistake-status.is-learning { color: #a85d08; }
+.mistake-status.is-mastered { color: #247447; }
