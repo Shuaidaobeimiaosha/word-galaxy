@@ -2969,12 +2969,24 @@ code {
   border-radius: 3px;
   transition: color 0.1s;
 }
+.typing-text.is-spell-slots {
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.08em 0.04em 0.16em;
+  -webkit-overflow-scrolling: touch;
+}
 .typing-text.is-spell-slots span:not(.is-space) {
   display: inline-block;
   min-width: 0.62em;
   border-bottom: 2px solid var(--line);
   text-align: center;
   margin-inline: 0.025em;
+  vertical-align: baseline;
 }
 .typing-text .is-ok {
   color: var(--ink);
