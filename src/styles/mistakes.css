@@ -243,3 +243,55 @@
   background: transparent;
   border: 0;
 }
+
+/* Mistake tabs: clean text-only selection, no outlines or filled tab backgrounds */
+.mistake-tabs button,
+.mistake-tabs button.is-active,
+.mistake-tabs button.is-active:nth-child(1),
+.mistake-tabs button.is-active:nth-child(2),
+.mistake-tabs button.is-active:nth-child(3) {
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  transition: color .18s ease, font-weight .18s ease;
+}
+.mistake-tabs button:nth-child(1),
+.mistake-tabs button:nth-child(1) span {
+  color: #c7473d;
+  -webkit-text-fill-color: #c7473d;
+  -webkit-text-stroke: 0;
+}
+.mistake-tabs button:nth-child(2),
+.mistake-tabs button:nth-child(2) span {
+  color: #c77a20;
+  -webkit-text-fill-color: #c77a20;
+  -webkit-text-stroke: 0;
+}
+.mistake-tabs button:nth-child(3),
+.mistake-tabs button:nth-child(3) span {
+  color: #39845b;
+  -webkit-text-fill-color: #39845b;
+  -webkit-text-stroke: 0;
+}
+.mistake-tabs button.is-active:nth-child(1),
+.mistake-tabs button.is-active:nth-child(1) span {
+  color: #a92d25;
+  -webkit-text-fill-color: #a92d25;
+  font-weight: 800;
+}
+.mistake-tabs button.is-active:nth-child(2),
+.mistake-tabs button.is-active:nth-child(2) span {
+  color: #925006;
+  -webkit-text-fill-color: #925006;
+  font-weight: 800;
+}
+.mistake-tabs button.is-active:nth-child(3),
+.mistake-tabs button.is-active:nth-child(3) span {
+  color: #1f633b;
+  -webkit-text-fill-color: #1f633b;
+  font-weight: 800;
+}
+.mistake-tabs button span {
+  background: transparent;
+  border: 0;
+}
