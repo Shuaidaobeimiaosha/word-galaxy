@@ -77,7 +77,7 @@ export function Practice() {
       <div className="practice-grid">
         <section className="panel">
           <div className="practice-mode-group">
-            <h3 className="eyebrow">每日必练 · DAILY REQUIRED</h3>
+            <h3 className="eyebrow practice-group-title practice-group-required">每日必练 · DAILY REQUIRED</h3>
             <p className="muted">完成这四项，打好每天的词汇与听说基础。</p>
             <div className="mode-cards">
               {REQUIRED_MODES.map(([k, name, desc, Icon]) => (
@@ -90,7 +90,7 @@ export function Practice() {
             </div>
           </div>
           <div className="practice-mode-group">
-            <h3 className="eyebrow">每日选练 · DAILY OPTIONAL</h3>
+            <h3 className="eyebrow practice-group-title practice-group-optional">每日选练 · DAILY OPTIONAL</h3>
             <p className="muted">有余力时再做，不影响每日必练进度。</p>
             <div className="mode-cards">
               {OPTIONAL_MODES.map(([k, name, desc, Icon]) => (
