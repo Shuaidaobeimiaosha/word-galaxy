@@ -15,6 +15,8 @@ import { Illustration } from "../ui/Illustration";
 
 type Mode = "word" | "sentence" | "dictation" | "listen" | "spell" | "read-along";
 type Source = "recent" | "mistakes" | "saved" | "path";
+type PracticeStageResult = { mode: string; title: string; items: number; correct: number; accuracy: number; wpm?: number; duration: number };
+const JOURNEY_MODES: Mode[] = ["word", "listen", "read-along", "spell"];
 
 const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
   ["word", "单词", "看图写出单词", Type],
@@ -43,6 +45,7 @@ export function Practice() {
   const [round, setRound] = useState<{ entries: Entry[]; key: number } | null>(null);
   const [listenRound, setListenRound] = useState<{ entries: Entry[]; key: number } | null>(null);
   const [readRound, setReadRound] = useState<{ entries: Entry[]; key: number } | null>(null);
+  const [journey, setJourney] = useState<{ entries: Entry[]; stage: number; results: PracticeStageResult[] } | null>(null);
 
   // 错词强化只包含尚未掌握的错词；掌握状态由所有客观单词答题模式共同更新。
   const mistakePool = useMemo(
@@ -64,6 +67,19 @@ export function Practice() {
     return ids.filter((id) => atlas.byId.has(id));
   }, [atlas, progress.cards, progress.bookmarks, source, startLevel, mistakePool]);
 
+  const startJourney = async () => {
+    const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
+    const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && e.ex.length > 0);
+    if (entries.length) setJourney({ entries, stage: 0, results: [] });
+  };
+  const finishJourneyStage = (result: PracticeStageResult) => setJourney((current) => current ? { ...current, stage: current.stage + 1, results: [...current.results, result] } : current);
+  if (journey) {
+    if (journey.stage === 4) return <PracticeJourneySummary results={journey.results} onExit={() => setJourney(null)} onAgain={startJourney} />;
+    const currentMode = JOURNEY_MODES[journey.stage];
+    if (currentMode === "listen") return <ListeningRound key={journey.stage} entries={journey.entries} onExit={() => setJourney(null)} onAgain={startJourney} onComplete={finishJourneyStage} />;
+    if (currentMode === "read-along") return <SentenceReadAlongRound key={journey.stage} entries={journey.entries} onExit={() => setJourney(null)} onComplete={finishJourneyStage} />;
+    return <TypingRound key={journey.stage} mode={currentMode as "word" | "spell"} entries={journey.entries} onExit={() => setJourney(null)} onAgain={startJourney} onComplete={finishJourneyStage} />;
+  }
   const start = async () => {
     const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
@@ -132,8 +148,8 @@ export function Practice() {
                 : `可练 ${pool.length} 个词，每轮随机 ${Math.min(practiceWords, pool.length)} 个。`
               : source === "mistakes" ? "太好了！当前没有待强化的错词。已掌握的词会自动退出本模式。" : "这里还没有词，先去学几个，或换个来源。"}
           </p>
-          <button className="btn btn-primary btn-xl" onClick={start} disabled={!pool.length}>
-            {source === "mistakes" ? "开始错词强化" : "开始一轮"}
+          <button className="btn btn-primary btn-xl" onClick={JOURNEY_MODES.includes(mode) ? startJourney : start} disabled={!pool.length}>
+            {source === "mistakes" ? "开始错词强化" : JOURNEY_MODES.includes(mode) ? "开始四项练习" : "开始一轮"}
           </button>
         </section>
         <section className="panel practice-side">
