@@ -2970,23 +2970,37 @@ code {
   transition: color 0.1s;
 }
 .typing-text.is-spell-slots {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.055em;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   color: var(--ink);
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.2;
   letter-spacing: 0.015em;
   white-space: nowrap;
-  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.08em 0.04em 0.16em;
+  padding: 0.08em 0.06em 0.18em;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.typing-text.is-spell-slots::-webkit-scrollbar {
+  display: none;
 }
 .typing-text.is-spell-slots span:not(.is-space) {
-  display: inline-block;
+  display: block;
+  flex: 0 0 auto;
   min-width: 0.62em;
-  border-bottom: 2px solid var(--line);
+  border-bottom: 3px solid rgba(242, 235, 221, 0.42);
   text-align: center;
-  margin-inline: 0.025em;
+  margin: 0;
+  padding-bottom: 0.02em;
   vertical-align: baseline;
 }
 .typing-text .is-ok {
