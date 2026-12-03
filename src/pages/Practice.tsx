@@ -364,11 +364,10 @@ function SentenceReadAlongRound({ entries, onExit, onComplete }: { entries: Entr
   );
 }
 
-function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
+function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onExit: () => void; onComplete: (result: PracticeStageResult) => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
-  const [chosen, setChosen] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const startedAt = useRef(Date.now());
@@ -378,7 +377,6 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
   const options = useMemo(() => distractors(atlas, ref, "listen", hashSeed(entry.id + String(i))).map((id) => atlas.byId.get(id)!).filter(Boolean), [atlas, entry.id, i]);
 
   useEffect(() => {
-    setChosen(null);
     void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
     return () => stopAudio();
   }, [entry, atlas, settings.accent]);
@@ -391,18 +389,14 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
   }, [done, entries.length, score]);
 
   const choose = (id: string) => {
-    if (chosen) return;
-    setChosen(id);
-    if (id === entry.id) {
-      store.progress((p) => recordMistakeAnswer(p, entry.id, true));
+    const correct = id === entry.id;
+    store.progress((p) => recordMistakeAnswer(p, entry.id, correct));
+    if (correct) {
       setScore((s) => s + 1);
       if (settings.sfx) void cue("correct");
-    } else {
-      store.progress((p) => recordMistakeAnswer(p, entry.id, false));
-      if (settings.sfx) void cue("wrong");
+    } else if (settings.sfx) {
+      void cue("wrong");
     }
-  };
-  const next = () => {
     if (i + 1 >= entries.length) setDone(true);
     else setI((n) => n + 1);
   };
@@ -439,20 +433,13 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
         <div className="listen-choices">
           {options.map((option, index) => {
             const correct = option.id === entry.id;
-            const selected = chosen === option.id;
-            const state = chosen ? (correct ? "is-correct" : selected ? "is-wrong" : "is-dim") : "";
-            return <button key={option.id} className={`listen-choice ${state}`} onClick={() => choose(option.id)} disabled={!!chosen}>
+            const state = "";
+            return <button key={option.id} className={`listen-choice ${state}`} onClick={() => choose(option.id)}>
               <kbd>{index + 1}</kbd><span lang="en">{option.word}</span>
-              {chosen && correct && <b>✓</b>}
-              {chosen && selected && !correct && <b>×</b>}
+
             </button>;
           })}
         </div>
-        {chosen && <div className="listen-feedback" role="status">
-          <b>{chosen === entry.id ? "答对了！" : `正确答案：${entry.w}`}</b>
-          <span>{entry.senses[0]?.zh}</span>
-          <button className="btn btn-primary" onClick={next}>{i + 1 === entries.length ? "查看成绩" : "下一题"}</button>
-        </div>}
       </section>
     </div>
   );
