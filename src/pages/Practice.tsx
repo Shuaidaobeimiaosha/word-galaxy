@@ -89,9 +89,9 @@ export function Practice() {
     else setRound({ entries, key: Date.now() });
   };
 
-  if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} />;
-  if (readRound) return <SentenceReadAlongRound key={readRound.key} entries={readRound.entries} onExit={() => setReadRound(null)} />;
-  if (round && mode !== "listen" && mode !== "read-along") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} />;
+  if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} onComplete={() => setListenRound(null)} />;
+  if (readRound) return <SentenceReadAlongRound key={readRound.key} entries={readRound.entries} onExit={() => setReadRound(null)} onComplete={() => setReadRound(null)} />;
+  if (round && mode !== "listen" && mode !== "read-along") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} onComplete={() => setRound(null)} />;
 
   const typingMode = mode === "listen" || mode === "read-along" ? null : mode;
   const best = typingMode ? progress.typing.filter((t) => t.mode === typingMode).reduce((m, t) => Math.max(m, t.wpm), 0) : 0;
