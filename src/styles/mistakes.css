@@ -192,3 +192,54 @@
 .mistake-status.is-review { color: #b8322a; }
 .mistake-status.is-learning { color: #a85d08; }
 .mistake-status.is-mastered { color: #247447; }
+
+/* The tab itself stays unboxed: outline lettering when idle, solid lettering when selected */
+.mistake-tabs button,
+.mistake-tabs button.is-active,
+.mistake-tabs button.is-active:nth-child(1),
+.mistake-tabs button.is-active:nth-child(2),
+.mistake-tabs button.is-active:nth-child(3) {
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.mistake-tabs button:nth-child(1),
+.mistake-tabs button:nth-child(1) span {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px #b8322a;
+}
+.mistake-tabs button:nth-child(2),
+.mistake-tabs button:nth-child(2) span {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px #a85d08;
+}
+.mistake-tabs button:nth-child(3),
+.mistake-tabs button:nth-child(3) span {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px #247447;
+}
+.mistake-tabs button.is-active:nth-child(1),
+.mistake-tabs button.is-active:nth-child(1) span {
+  color: #b8322a;
+  -webkit-text-fill-color: #b8322a;
+  -webkit-text-stroke: 0;
+}
+.mistake-tabs button.is-active:nth-child(2),
+.mistake-tabs button.is-active:nth-child(2) span {
+  color: #a85d08;
+  -webkit-text-fill-color: #a85d08;
+  -webkit-text-stroke: 0;
+}
+.mistake-tabs button.is-active:nth-child(3),
+.mistake-tabs button.is-active:nth-child(3) span {
+  color: #247447;
+  -webkit-text-fill-color: #247447;
+  -webkit-text-stroke: 0;
+}
+.mistake-tabs button span {
+  background: transparent;
+  border: 0;
+}
