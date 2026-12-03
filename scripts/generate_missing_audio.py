@@ -49,8 +49,9 @@ async def main():
     missing = []
     for row in words:
         media = int(row[6])
-        if not (media & BITS["uk"]) or not (media & BITS["us"]):
-            raise RuntimeError(f"Unexpected partial accent media flags for {row[0]}: {media}")
+        has_uk, has_us = bool(media & BITS["uk"]), bool(media & BITS["us"])
+        if has_uk != has_us:
+            raise RuntimeError(f"Unexpected one-sided accent media flags for {row[0]}: {media}")
         if not (media & BITS["uk_local"]) or not (media & BITS["us_local"]):
             missing.append({"id": safe_id(row[0]), "word": row[1]})
 
@@ -75,7 +76,7 @@ async def main():
     by_id = {}
     for row in words:
         if row[0] in {item["id"] for item in missing}:
-            row[6] = int(row[6]) | BITS["uk_local"] | BITS["us_local"]
+            row[6] = int(row[6]) | BITS["uk"] | BITS["us"] | BITS["uk_local"] | BITS["us_local"]
             by_id[row[0]] = True
 
     # Update full entry chunks with the same flags.
@@ -86,7 +87,7 @@ async def main():
         changed = False
         for entry in entries:
             if entry["id"] in by_id:
-                entry["m"] = int(entry["m"]) | BITS["uk_local"] | BITS["us_local"]
+                entry["m"] = int(entry["m"]) | BITS["uk"] | BITS["us"] | BITS["uk_local"] | BITS["us_local"]
                 changed = True
         if changed:
             path.write_text(json.dumps(entries, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
