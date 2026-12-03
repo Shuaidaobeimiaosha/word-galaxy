@@ -128,6 +128,15 @@ function DailySentenceReadAlong({ step }: { step: Step & { kind: "sentence-read-
     ? (window as RecognitionWindow).SpeechRecognition || (window as RecognitionWindow).webkitSpeechRecognition
     : undefined;
 
+  // Automatically play the standard English sentence when this journey step appears.
+  // The speaker button remains available for replay.
+  useEffect(() => {
+    const sentence = entry?.ex[0]?.en;
+    if (!sentence) return;
+    void play(null, sentence, settings.accent);
+    return () => stopAudio();
+  }, [entry?.id, entry?.ex?.[0]?.en, settings.accent]);
+
   useEffect(() => () => {
     recognition.current?.stop();
     recognition.current = null;
