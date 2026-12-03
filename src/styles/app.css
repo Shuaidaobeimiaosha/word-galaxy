@@ -3042,6 +3042,11 @@ code {
   inset: 0;
   font-size: 16px;
 }
+.typing-stage .spell-next-button {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
 .typing-help {
   font-size: 13px;
 }
