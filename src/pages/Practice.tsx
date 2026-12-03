@@ -425,6 +425,12 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
     totalsRef.current = { ...t, typed: t.typed + d.total, correct: t.correct + d.correct };
     setTotals(totalsRef.current);
     setValue(answer);
+    // In single-word dictation, wait for the child to press Enter after typing.
+    if (mode === "spell") return;
+    completeAnswer(answer);
+  };
+
+  const completeAnswer = (answer: string) => {
     if (itemFinished.current || clean(answer).length < clean(answerTarget).length) return;
     const correct = same(answer.trimEnd(), answerTarget);
     itemFinished.current = true;
@@ -546,7 +552,13 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
           className="typing-input"
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
-          onKeyDown={(ev) => { if ((mode === "dictation" || mode === "spell") && ev.key === " ") ev.preventDefault(); }}
+          onKeyDown={(ev) => {
+            if ((mode === "dictation" || mode === "spell") && ev.key === " ") ev.preventDefault();
+            if (mode === "spell" && ev.key === "Enter") {
+              ev.preventDefault();
+              if (clean(value).length >= clean(answerTarget).length) completeAnswer(value);
+            }
+          }}
           autoFocus
           autoCapitalize="off"
           autoCorrect="off"
@@ -555,7 +567,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
           aria-label="在这里输入"
         />
         <p className="muted typing-help">
-          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。拼写正确后自动进入下一项。" : "直接开始输入，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
+          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。拼写完成后按回车进入下一项。" : "直接开始输入，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
     </div>
