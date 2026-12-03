@@ -640,8 +640,18 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           spellCheck={false}
           aria-label="在这里输入"
         />
+        {mode === "spell" && (
+          <button
+            type="button"
+            className="btn btn-primary btn-xl"
+            onClick={() => completeAnswer(value)}
+            disabled={!clean(value).length || clean(value).length < clean(answerTarget).length}
+          >
+            {i + 1 === entries.length ? "完成" : "下一个"}
+          </button>
+        )}
         <p className="muted typing-help">
-          {mode === "dictation" || mode === "spell" ? "听不清可以点「再听一遍」。可用 Apple Pencil 修改字母，确认后按回车进入下一项。" : "可用键盘或 Apple Pencil 手写；写错可在原位置修改，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
+          {mode === "spell" ? "写完单词后点击「下一个」；最后一个单词点击「完成」。可用 Apple Pencil 修改字母后再确认。" : mode === "dictation" ? "听不清可以点「再听一遍」。可用 Apple Pencil 修改字母，完成后按回车进入下一项。" : "可用键盘或 Apple Pencil 手写；写错可在原位置修改，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
     </div>
