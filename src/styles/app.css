@@ -2970,6 +2970,7 @@ code {
   transition: color 0.1s;
 }
 .typing-text.is-spell-slots {
+  color: var(--ink);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.015em;
