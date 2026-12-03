@@ -498,9 +498,13 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
     if (done) return;
     if (started.current === null && next) started.current = performance.now();
     // iPadOS Scribble may emit composed text or invisible spacing characters.
-    const answer = mode === "dictation" || mode === "spell" || mode === "word"
-      ? next.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "")
-      : next;
+    const normalized = next.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+    // 单词听写只接受英文字母，并限制为当前单词的字母数，避免手快输入标点或多余字符。
+    const answer = mode === "spell"
+      ? normalized.replace(/[^a-zA-Z]/g, "").slice(0, Array.from(answerTarget).length)
+      : mode === "dictation" || mode === "word"
+        ? normalized
+        : next;
     const d = typingDelta(value, answer, answerTarget);
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
@@ -636,6 +640,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           enterKeyHint={mode === "spell" ? "done" : "next"}
           placeholder="键盘输入，或用 Apple Pencil 书写"
           className="typing-input"
+          maxLength={mode === "spell" ? Array.from(answerTarget).length : undefined}
           value={value}
           onChange={(ev) => onChange(ev.currentTarget.value)}
           onCompositionStart={() => { composing.current = true; }}
@@ -661,15 +666,19 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           <button
             type="button"
             className="btn btn-primary btn-xl spell-next-button"
+            disabled={Array.from(value).length !== Array.from(answerTarget).length}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
               // Read the live input value: iPadOS Scribble can update the native
               // input just before React has committed its controlled state.
               const liveValue = input.current?.value ?? value;
-              const answer = liveValue.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+              const answer = liveValue.normalize("NFKC")
+                .replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+                .replace(/[^a-zA-Z]/g, "")
+                .slice(0, Array.from(answerTarget).length);
               setValue(answer);
-              if (!clean(answer).length || clean(answer).length < clean(answerTarget).length) return;
+              if (Array.from(answer).length !== Array.from(answerTarget).length) return;
               completeAnswer(answer);
             }}
           >
