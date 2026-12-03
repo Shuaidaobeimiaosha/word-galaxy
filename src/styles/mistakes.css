@@ -118,3 +118,10 @@
 .growth-breakdown li small { grid-column: 1 / -1; color: var(--ink-3); font-size: 11px; }
 .growth-breakdown > .muted { margin: 0; font-size: 12px; }
 @media (max-width: 600px) { .growth-breakdown ul { grid-template-columns: 1fr; } }
+
+.mistake-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
+.mistake-tabs button { display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; padding:11px 8px; border:1px solid var(--line); border-radius:var(--r-md); color:var(--ink-2); background:var(--card); font-size:13px; font-weight:600; }
+.mistake-tabs button span { display:inline-grid; min-width:22px; height:22px; place-items:center; padding:0 6px; border-radius:999px; color:var(--ink-2); background:var(--paper-2); font-size:11px; font-variant-numeric:tabular-nums; }
+.mistake-tabs button.is-active { border-color:var(--terra); color:var(--terra); background:var(--terra-soft); }
+.mistake-tabs button.is-active span { color:var(--terra); background:var(--card); }
+@media(max-width:420px) { .mistake-tabs { gap:5px; } .mistake-tabs button { gap:4px; padding:10px 4px; font-size:12px; } }
