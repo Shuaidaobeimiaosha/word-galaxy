@@ -108,11 +108,17 @@ async function speak(url: string | null | undefined, text: string, accent: "uk" 
     current = a;
     try {
       await a.play();
-      await new Promise<void>((resolve) => {
-        a.onended = () => resolve();
-        a.onpause = () => resolve();
+      const playback = await new Promise<"ended" | "error" | "stopped">((resolve) => {
+        a.onended = () => resolve("ended");
+        a.onerror = () => resolve("error");
+        a.onpause = () => resolve(mine === token ? "stopped" : "stopped");
       });
-      return "recorded" as const;
+      if (playback === "ended") return "recorded" as const;
+      // Some iPad Safari builds resolve play() even when the file later fails
+      // to load. Treat media errors as a failed recording and speak the word
+      // with the device voice instead of leaving the question silent.
+      if (mine !== token) return "stopped" as const;
+      current = null;
     } catch {
       if (mine !== token) return "stopped" as const;
       current = null;
