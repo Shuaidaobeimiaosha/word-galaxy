@@ -656,7 +656,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
             {mode === "spell" ? e.senses.map((s) => s.zh).join("；") : e.ex[0].zh}
           </p>
         )}
-        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-hidden" : mode === "spell" ? "is-spell-slots" : ""}`} style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px` } : undefined} lang="en" aria-hidden="true">
+        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-dictation-slots" : mode === "spell" ? "is-spell-slots" : ""}`} style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px` } : undefined} lang="en" aria-hidden="true">
           {chars.map((ch, k) => {
             const isSeparator = mode === "sentence" ? !/[a-zA-Z0-9]/.test(ch) : (mode === "dictation" || mode === "word") && /\s/.test(ch);
             const answerIndex = typedIndex;
