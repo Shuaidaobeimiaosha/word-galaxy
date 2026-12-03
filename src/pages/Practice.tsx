@@ -431,14 +431,11 @@ function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onE
           <button className="link" onClick={() => play(atlas.audio(entry, settings.accent), entry.w, settings.accent, 0.7)}>慢速再听</button>
         </div>
         <div className="listen-choices">
-          {options.map((option, index) => {
-            const correct = option.id === entry.id;
-            const state = "";
-            return <button key={option.id} className={`listen-choice ${state}`} onClick={() => choose(option.id)}>
+          {options.map((option, index) => (
+            <button key={option.id} className="listen-choice" onClick={() => choose(option.id)}>
               <kbd>{index + 1}</kbd><span lang="en">{option.word}</span>
-
-            </button>;
-          })}
+            </button>
+          ))}
         </div>
       </section>
     </div>
