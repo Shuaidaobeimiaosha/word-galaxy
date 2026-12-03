@@ -14,7 +14,7 @@ import { AmbiencePicker } from "../ui/Ambience";
 import { Illustration } from "../ui/Illustration";
 
 type Mode = "word" | "sentence" | "dictation" | "listen" | "spell" | "read-along";
-type Source = "recent" | "mistakes" | "saved" | "path";
+type Source = "recent" | "mistakes" | "saved" | "path" | "random";
 type PracticeAnswerResult = { prompt: string; answer: string; correct: boolean };
 type PracticeStageResult = { mode: string; title: string; items: number; correct: number; accuracy?: number; wpm?: number; duration: number; answers?: PracticeAnswerResult[] };
 const JOURNEY_MODES: Mode[] = ["word", "listen", "read-along", "spell"];
@@ -34,6 +34,7 @@ const SOURCES: [Source, string][] = [
   ["mistakes", "错词本"],
   ["recent", "最近学过"],
   ["saved", "收藏"],
+  ["random", "随机"],
 ];
 
 export function Practice() {
@@ -64,7 +65,7 @@ export function Practice() {
       .sort((a, b) => (b[1].last ?? 0) - (a[1].last ?? 0))
       .map(([id]) => id);
     const ids =
-      source === "recent" ? learned : source === "mistakes" ? mistakePool : source === "saved" ? progress.bookmarks : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
+      source === "recent" ? learned : source === "mistakes" ? mistakePool : source === "saved" ? progress.bookmarks : source === "random" ? atlas.words.map((w) => w.id) : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
     return ids.filter((id) => atlas.byId.has(id));
   }, [atlas, progress.cards, progress.bookmarks, source, startLevel, mistakePool]);
 
@@ -122,6 +123,7 @@ export function Practice() {
                 </button>
               ))}
             </div>
+            <button className="btn btn-ghost btn-xl practice-single-start" onClick={start} disabled={!pool.length}>单项训练 · 只练当前选中的模块</button>
           </div>
           <div className="practice-mode-group">
             <h3 className="eyebrow practice-group-title practice-group-optional">每日选练 · DAILY OPTIONAL</h3>
@@ -151,7 +153,9 @@ export function Practice() {
             {pool.length
               ? source === "path"
                 ? `从学习路线的前 400 个词里随机抽 ${practiceWords} 个。`
-                : `可练 ${pool.length} 个词，每轮随机 ${Math.min(practiceWords, pool.length)} 个。`
+                : source === "random"
+                  ? `从完整词库的 ${pool.length} 个单词中随机抽取，每轮练习 ${Math.min(practiceWords, pool.length)} 个。`
+                  : `可练 ${pool.length} 个词，每轮随机 ${Math.min(practiceWords, pool.length)} 个。`
               : source === "mistakes" ? "太好了！当前没有待强化的错词。已掌握的词会自动退出本模式。" : "这里还没有词，先去学几个，或换个来源。"}
           </p>
           <button className="btn btn-primary btn-xl" onClick={JOURNEY_MODES.includes(mode) ? startJourney : start} disabled={!pool.length}>
