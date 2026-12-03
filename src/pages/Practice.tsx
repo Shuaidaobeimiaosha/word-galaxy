@@ -26,7 +26,7 @@ const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
   ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
 ];
 const OPTIONAL_MODES: [Mode, string, string, typeof Type][] = [
-  ["sentence", "例句", "照着抄写，练出手感", Keyboard],
+  ["sentence", "例句抄写", "先听标准朗读，再抄写例句", Keyboard],
   ["dictation", "句子听写", "听声音，写下整句", Headphones],
 ];
 const SOURCES: [Source, string][] = [
@@ -513,7 +513,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
   // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。
-  const answerTarget = mode === "dictation" || mode === "word" ? target.replace(/\s/g, "") : target;
+  const answerTarget = mode === "sentence" ? target.replace(/[^a-zA-Z0-9]/g, "") : mode === "dictation" || mode === "word" ? target.replace(/\s/g, "") : target;
 
   useEffect(() => {
     setValue("");
@@ -522,7 +522,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
     input.current?.focus();
     // Dictation must speak the exact sentence used as the answer key.
     // Do not use the optional recorded asset here: an asset can be stale or mismatched.
-    if (mode === "dictation") void play(null, target, settings.accent);
+    if (mode === "dictation" || mode === "sentence") void play(null, target, settings.accent);
     if (mode === "spell") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
     if ((mode === "word") && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -536,9 +536,11 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
     // 单词听写只接受英文字母，并限制为当前单词的字母数，避免手快输入标点或多余字符。
     const answer = mode === "spell"
       ? normalized.replace(/[^a-zA-Z]/g, "").slice(0, Array.from(answerTarget).length)
-      : mode === "dictation" || mode === "word"
-        ? normalized
-        : next;
+      : mode === "sentence"
+        ? normalized.replace(/[^a-zA-Z0-9]/g, "").slice(0, Array.from(answerTarget).length)
+        : mode === "dictation" || mode === "word"
+          ? normalized
+          : next;
     const d = typingDelta(value, answer, answerTarget);
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
@@ -590,7 +592,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
     return (
       <div className="page practice">
         <section className="panel typing-done">
-          <p className="eyebrow">{mode === "dictation" ? "句子听写 · 本轮总结" : mode === "spell" ? "单词听写 · 本轮总结" : "本轮完成"}</p>
+          <p className="eyebrow">{mode === "dictation" ? "句子听写 · 本轮总结" : mode === "spell" ? "单词听写 · 本轮总结" : mode === "sentence" ? "例句抄写 · 本轮总结" : "本轮完成"}</p>
           <h1 className="display">
             {mode === "dictation" || mode === "spell" ? `${Math.round((totals.solved / entries.length) * 100)}%` : <>{m.wpm} <small>WPM</small></>}
           </h1>
@@ -648,7 +650,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
         )}
         <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-hidden" : mode === "spell" ? "is-spell-slots" : ""}`} style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px` } : undefined} lang="en" aria-hidden="true">
           {chars.map((ch, k) => {
-            const isSeparator = (mode === "dictation" || mode === "word") && /\s/.test(ch);
+            const isSeparator = mode === "sentence" ? !/[a-zA-Z0-9]/.test(ch) : (mode === "dictation" || mode === "word") && /\s/.test(ch);
             const answerIndex = typedIndex;
             if (!isSeparator) typedIndex += 1;
             const t = isSeparator ? undefined : typed[answerIndex];
