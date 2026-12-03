@@ -10,12 +10,20 @@ const decoded = new Map<string, Promise<AudioBuffer | null>>();
 // iPad speakers. Decode same-origin/CORS-enabled recordings and apply modest
 // gain with compression; retain HTMLAudio as a compatibility fallback.
 function getAudioContext() {
+  if (audioContext?.state === "closed") audioContext = null;
   if (!audioContext) {
     const C = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!C) return null;
     audioContext = new C();
   }
   return audioContext;
+}
+
+/** Resume the pronunciation context directly inside a user gesture (e.g. Start button). */
+export function unlockAudio() {
+  const context = getAudioContext();
+  if (!context) return;
+  if (context.state !== "running") void context.resume().catch(() => undefined);
 }
 
 function loadBuffer(url: string, context: AudioContext) {
@@ -61,10 +69,14 @@ async function speak(url: string | null | undefined, text: string, accent: "uk" 
     const context = getAudioContext();
     if (context) {
       try {
+        // Request resume before awaiting network/decode. On iPadOS the user-gesture
+        // activation can expire while the recording is being fetched.
+        const resume = context.state !== "running" ? context.resume() : Promise.resolve();
         const buffer = await loadBuffer(url, context);
+        await resume;
         if (mine !== token) return "stopped" as const;
         if (buffer) {
-          if (context.state === "suspended") await context.resume();
+          if (context.state !== "running") await context.resume();
           if (mine !== token) return "stopped" as const;
           const source = context.createBufferSource();
           const gain = context.createGain();
