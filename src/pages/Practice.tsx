@@ -323,7 +323,7 @@ function SentenceReadAlongRound({ entries, onExit, onComplete }: { entries: Entr
     } else {
       const duration = Math.max(0, Math.round((Date.now() - startedAt.current) / 1000));
       store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence-read-along" as const, items: entries.length, correct, duration }].slice(-1000) }));
-      onComplete({ mode: "read-along", title: "例句跟读", items: entries.length, correct, accuracy: Math.round((correct / entries.length) * 100), duration });
+      onComplete({ mode: "read-along", title: "例句跟读", items: entries.length, correct: Math.min(correct, entries.length), accuracy: Math.round((Math.min(correct, entries.length) / entries.length) * 100), duration });
     }
   };
 
@@ -357,14 +357,14 @@ function SentenceReadAlongRound({ entries, onExit, onComplete }: { entries: Entr
         <p className="read-along-privacy">评分根据语音识别文本与目标例句的匹配程度计算，不代表专业发音测评；识别由浏览器或系统服务提供，词光不会保存录音。</p>
         <div className="summary-actions">
           <button className="btn btn-ghost" onClick={onExit}>返回练习</button>
-          <button className="btn btn-primary btn-xl" onClick={next}>{i + 1 === entries.length ? "完成本轮" : "下一条例句"} <RotateCcw size={17} /></button>
+          <button className="btn btn-primary btn-xl" onClick={next}>{i + 1 === entries.length ? "进入下一板块" : "下一条例句"} <RotateCcw size={17} /></button>
         </div>
       </section>
     </div>
   );
 }
 
-function ListeningRound({ entries, onExit, onAgain, onComplete }: { entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
+function ListeningRound({ entries, onExit, onComplete }: { entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
@@ -458,7 +458,7 @@ function ListeningRound({ entries, onExit, onAgain, onComplete }: { entries: Ent
   );
 }
 
-function TypingRound({ mode, entries, onExit, onAgain, onComplete }: { mode: Exclude<Mode, "listen" | "read-along">; entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
+function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode, "listen" | "read-along">; entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
