@@ -3129,11 +3129,9 @@ code {
   line-height: 1.7;
 }
 .typing-text.is-dictation-slots .is-dictation-typed {
-  color: var(--terra);
-  background: var(--terra-soft);
+  color: #fff;
+  background: transparent;
   font-weight: 800;
-  border-radius: 4px;
-  padding: 0 1px;
 }
 .typing-text .is-ok {
   color: var(--ink);
