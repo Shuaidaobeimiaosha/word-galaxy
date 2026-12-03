@@ -18,9 +18,9 @@ type Source = "recent" | "mistakes" | "saved" | "path";
 
 const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
   ["word", "单词", "看图写出单词", Type],
-  ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
-  ["read-along", "例句跟读", "听标准朗读，再开口练习", Mic],
   ["listen", "听音辨词", "听发音，选出正确单词", Headphones],
+  ["read-along", "例句跟读", "听标准朗读，再开口练习", Mic],
+  ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
 ];
 const OPTIONAL_MODES: [Mode, string, string, typeof Type][] = [
   ["sentence", "例句", "照着抄写，练出手感", Keyboard],
