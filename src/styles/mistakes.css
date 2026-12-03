@@ -295,3 +295,35 @@
   background: transparent;
   border: 0;
 }
+
+/* Selected mistake tab: deeper text, matching outlined count, and a subtle tinted surface */
+.mistake-tabs button.is-active:nth-child(1) {
+  color: #a92d25;
+  background: #fceae8;
+}
+.mistake-tabs button.is-active:nth-child(1) span {
+  color: #a92d25;
+  -webkit-text-fill-color: #a92d25;
+  border: 1px solid #a92d25;
+  background: transparent;
+}
+.mistake-tabs button.is-active:nth-child(2) {
+  color: #925006;
+  background: #fff1dd;
+}
+.mistake-tabs button.is-active:nth-child(2) span {
+  color: #925006;
+  -webkit-text-fill-color: #925006;
+  border: 1px solid #925006;
+  background: transparent;
+}
+.mistake-tabs button.is-active:nth-child(3) {
+  color: #1f633b;
+  background: #e5f3ea;
+}
+.mistake-tabs button.is-active:nth-child(3) span {
+  color: #1f633b;
+  -webkit-text-fill-color: #1f633b;
+  border: 1px solid #1f633b;
+  background: transparent;
+}
