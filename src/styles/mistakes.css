@@ -125,3 +125,27 @@
 .mistake-tabs button.is-active { border-color:var(--terra); color:var(--terra); background:var(--terra-soft); }
 .mistake-tabs button.is-active span { color:var(--terra); background:var(--card); }
 @media(max-width:420px) { .mistake-tabs { gap:5px; } .mistake-tabs button { gap:4px; padding:10px 4px; font-size:12px; } }
+
+
+/* Clear status colors and stronger hierarchy for mistake tabs */
+.mistake-tabs button {
+  font-size: 15px;
+  font-weight: 700;
+}
+.mistake-tabs button span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.mistake-tabs button:nth-child(1) { color: #c7473d; }
+.mistake-tabs button:nth-child(1) span { color: #c7473d; }
+.mistake-tabs button:nth-child(2) { color: #c77a20; }
+.mistake-tabs button:nth-child(2) span { color: #c77a20; }
+.mistake-tabs button:nth-child(3) { color: #39845b; }
+.mistake-tabs button:nth-child(3) span { color: #39845b; }
+.mistake-tabs button.is-active { font-size: 16px; }
+.mistake-tabs button.is-active span { background: var(--card); }
+@media(max-width:420px) {
+  .mistake-tabs button { font-size: 13px; }
+  .mistake-tabs button.is-active { font-size: 14px; }
+  .mistake-tabs button span { font-size: 12px; }
+}
