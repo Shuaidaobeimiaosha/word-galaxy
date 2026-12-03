@@ -77,7 +77,7 @@ export function Practice() {
   if (journey) {
     if (journey.stage === 4) return <PracticeJourneySummary results={journey.results} onExit={() => setJourney(null)} onAgain={startJourney} />;
     const currentMode = JOURNEY_MODES[journey.stage];
-    if (currentMode === "listen") return <ListeningRound key={journey.stage} entries={journey.entries} onExit={() => setJourney(null)} onAgain={startJourney} onComplete={finishJourneyStage} />;
+    if (currentMode === "listen") return <ListeningRound key={journey.stage} entries={journey.entries} onExit={() => setJourney(null)} onComplete={finishJourneyStage} />;
     if (currentMode === "read-along") return <SentenceReadAlongRound key={journey.stage} entries={journey.entries} onExit={() => setJourney(null)} onComplete={finishJourneyStage} />;
     return <TypingRound key={journey.stage} mode={currentMode as "word" | "spell"} entries={journey.entries} onExit={() => setJourney(null)} onAgain={startJourney} onComplete={finishJourneyStage} />;
   }
@@ -90,7 +90,7 @@ export function Practice() {
     else setRound({ entries, key: Date.now() });
   };
 
-  if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onAgain={start} onComplete={() => setListenRound(null)} />;
+  if (listenRound) return <ListeningRound key={listenRound.key} entries={listenRound.entries} onExit={() => setListenRound(null)} onComplete={() => setListenRound(null)} />;
   if (readRound) return <SentenceReadAlongRound key={readRound.key} entries={readRound.entries} onExit={() => setReadRound(null)} onComplete={() => setReadRound(null)} />;
   if (round && mode !== "listen" && mode !== "read-along") return <TypingRound key={round.key} mode={mode} entries={round.entries} onExit={() => setRound(null)} onAgain={start} onComplete={() => setRound(null)} />;
 
