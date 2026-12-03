@@ -143,8 +143,7 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
           <div>
             <p className="eyebrow">REVIEW NOTEBOOK</p>
             <h2 className="display">错词本 <small>{mistakeWords.length}</small></h2>
-            <p className="muted">答错的单词会自动收集。连续答对 3 次进入「正在掌握」，连续答对 5 次进入「已掌握」。</p>\n            <p className="mistake-status-counts"><span>待复习 {mistakeCounts.review}</span><span>正在掌握 {mistakeCounts.learning}</span><span>已掌握 {mistakeCounts.mastered}</span></p>
-          </div>
+            <p className="muted">答错的单词会自动收集。连续答对 3 次进入「正在掌握」，连续答对 5 次进入「已掌握」。</p>\n          </div>
           <a className={`btn btn-primary ${mistakeWords.length ? "" : "is-disabled"}`} href="#/practice?source=mistakes" aria-disabled={!mistakeWords.length} onClick={(e) => { if (!mistakeWords.length) e.preventDefault(); }}>
             只练错词
           </a>
