@@ -1,12 +1,46 @@
 import { duck } from "./sound";
 
 let current: HTMLAudioElement | null = null;
+let currentSource: AudioBufferSourceNode | null = null;
+let audioContext: AudioContext | null = null;
 let token = 0;
+const decoded = new Map<string, Promise<AudioBuffer | null>>();
+
+// The pronunciation recordings are quieter than the app's UI sounds on some
+// iPad speakers. Decode same-origin/CORS-enabled recordings and apply modest
+// gain with compression; retain HTMLAudio as a compatibility fallback.
+function getAudioContext() {
+  if (!audioContext) {
+    const C = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!C) return null;
+    audioContext = new C();
+  }
+  return audioContext;
+}
+
+function loadBuffer(url: string, context: AudioContext) {
+  let pending = decoded.get(url);
+  if (!pending) {
+    pending = fetch(url, { mode: "cors" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Audio request failed (${response.status})`);
+        return response.arrayBuffer();
+      })
+      .then((data) => context.decodeAudioData(data))
+      .catch(() => null);
+    decoded.set(url, pending);
+  }
+  return pending;
+}
 
 export function stopAudio() {
   token++;
   current?.pause();
   current = null;
+  if (currentSource) {
+    try { currentSource.stop(); } catch { /* already stopped */ }
+    currentSource = null;
+  }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
@@ -24,14 +58,47 @@ async function speak(url: string | null | undefined, text: string, accent: "uk" 
   stopAudio();
   const mine = ++token;
   if (url) {
+    const context = getAudioContext();
+    if (context) {
+      try {
+        const buffer = await loadBuffer(url, context);
+        if (mine !== token) return "stopped" as const;
+        if (buffer) {
+          if (context.state === "suspended") await context.resume();
+          if (mine !== token) return "stopped" as const;
+          const source = context.createBufferSource();
+          const gain = context.createGain();
+          const compressor = context.createDynamicsCompressor();
+          source.buffer = buffer;
+          gain.gain.value = 1.8;
+          compressor.threshold.value = -4;
+          compressor.knee.value = 6;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.003;
+          compressor.release.value = 0.15;
+          source.connect(gain).connect(compressor).connect(context.destination);
+          currentSource = source;
+          await new Promise<void>((resolve) => {
+            source.onended = () => resolve();
+            try { source.start(); } catch { resolve(); }
+          });
+          if (mine === token) currentSource = null;
+          return "recorded" as const;
+        }
+      } catch {
+        // CORS, decoding, or iOS autoplay restrictions: use HTMLAudio below.
+      }
+    }
+    if (mine !== token) return "stopped" as const;
     const a = new Audio(url);
+    a.volume = 1;
     a.playbackRate = rate;
     current = a;
     try {
       await a.play();
-      await new Promise<void>((r) => {
-        a.onended = () => r();
-        a.onpause = () => r();
+      await new Promise<void>((resolve) => {
+        a.onended = () => resolve();
+        a.onpause = () => resolve();
       });
       return "recorded" as const;
     } catch {
@@ -43,12 +110,13 @@ async function speak(url: string | null | undefined, text: string, accent: "uk" 
   const u = new SpeechSynthesisUtterance(text);
   u.lang = accent === "uk" ? "en-GB" : "en-US";
   u.rate = rate * 0.95;
+  u.volume = 1;
   const voices = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-") === u.lang);
   const best = voices.find((v) => /premium|enhanced|natural|google/i.test(v.name)) || voices[0];
   if (best) u.voice = best;
-  await new Promise<void>((r) => {
-    u.onend = () => r();
-    u.onerror = () => r();
+  await new Promise<void>((resolve) => {
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
     speechSynthesis.speak(u);
   });
   return "device" as const;
