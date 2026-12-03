@@ -662,7 +662,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
             const answerIndex = typedIndex;
             if (!isSeparator) typedIndex += 1;
             const t = isSeparator ? undefined : typed[answerIndex];
-            const cls = isSeparator ? "is-space" : mode === "dictation" ? (t === undefined && answerIndex === typed.length ? "is-caret" : "") : mode === "spell" ? (answerIndex === typed.length ? "is-caret" : "") : t === undefined ? (answerIndex === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
+            const cls = isSeparator ? "is-space" : mode === "dictation" ? (t !== undefined ? "is-dictation-typed" : answerIndex === typed.length ? "is-caret" : "") : mode === "spell" ? (answerIndex === typed.length ? "is-caret" : "") : t === undefined ? (answerIndex === typed.length ? "is-caret" : "") : same(t, ch) ? "is-ok" : "is-bad";
             // In single-word dictation, render only the child's own keystrokes.
             // Never reveal the target character in an empty or incorrect slot.
             const show = mode === "spell"
