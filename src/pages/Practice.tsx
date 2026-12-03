@@ -122,30 +122,32 @@ export function Practice() {
       </header>
       <div className="practice-grid">
         <section className="panel">
-          <div className="practice-mode-group">
-            <h3 className="eyebrow practice-group-title practice-group-required">每日必练 · DAILY REQUIRED</h3>
-            <p className="muted">完成这四项，打好每天的词汇与听说基础。</p>
-            <div className="mode-cards">
-              {REQUIRED_MODES.map(([k, name, desc, Icon]) => (
-                <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
-                  <Icon size={22} strokeWidth={1.7} />
-                  <b>{name}</b>
-                  <small>{desc}</small>
-                </button>
-              ))}
+          <div className="practice-mode-columns">
+            <div className="practice-mode-group">
+              <h3 className="eyebrow practice-group-title practice-group-required">每日必练 · DAILY REQUIRED</h3>
+              <p className="muted">完成这四项，打好每天的词汇与听说基础。</p>
+              <div className="mode-cards">
+                {REQUIRED_MODES.map(([k, name, desc, Icon]) => (
+                  <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
+                    <Icon size={22} strokeWidth={1.7} />
+                    <b>{name}</b>
+                    <small>{desc}</small>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="practice-mode-group">
-            <h3 className="eyebrow practice-group-title practice-group-optional">每日选练 · DAILY OPTIONAL</h3>
-            <p className="muted">有余力时再做，不影响每日必练进度。</p>
-            <div className="mode-cards">
-              {OPTIONAL_MODES.map(([k, name, desc, Icon]) => (
-                <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
-                  <Icon size={22} strokeWidth={1.7} />
-                  <b>{name}</b>
-                  <small>{desc}</small>
-                </button>
-              ))}
+            <div className="practice-mode-group">
+              <h3 className="eyebrow practice-group-title practice-group-optional">每日选练 · DAILY OPTIONAL</h3>
+              <p className="muted">有余力时再做，不影响每日必练进度。</p>
+              <div className="mode-cards">
+                {OPTIONAL_MODES.map(([k, name, desc, Icon]) => (
+                  <button key={k} className={`mode-card ${mode === k ? "is-on" : ""}`} onClick={() => setMode(k)} aria-pressed={mode === k}>
+                    <Icon size={22} strokeWidth={1.7} />
+                    <b>{name}</b>
+                    <small>{desc}</small>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           {source === "mistakes" && <div className="mistake-status-counts" aria-live="polite">
