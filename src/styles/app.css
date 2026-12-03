@@ -2944,10 +2944,15 @@ code {
 }
 .typing-zh {
   color: var(--ink-2);
-  font-size: 16px;
+  font-size: clamp(20px, 2.4vw, 24px);
+  line-height: 1.5;
   display: grid;
-  gap: 10px;
+  gap: 14px;
   justify-items: center;
+}
+.typing-zh .link {
+  font-size: 20px;
+  font-weight: 700;
 }
 .typing-zh .link {
   /* Sit above the transparent .typing-input that covers the stage. */
@@ -2997,7 +3002,7 @@ code {
   display: block;
   flex: 0 0 auto;
   min-width: 0.62em;
-  border-bottom: 3px solid rgba(242, 235, 221, 0.42);
+  border-bottom: 3px solid var(--ink);
   text-align: center;
   margin: 0;
   padding-bottom: 0.02em;
