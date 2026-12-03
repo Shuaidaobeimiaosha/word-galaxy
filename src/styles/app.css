@@ -4567,7 +4567,7 @@ button:disabled {
   font-weight: 600;
   line-height: 1.7;
 }
-.dictation-submitted.is-wrong > strong { color: #c34b4b; }
+.dictation-submitted.is-wrong > strong { color: #e58a32; }
 @media (max-width: 520px) {
   .dictation-result { padding: 13px 12px; }
   .dictation-answer,
