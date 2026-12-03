@@ -607,7 +607,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           </div>}
           <div className="summary-actions">
             <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
-            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词拼写" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, ...(mode === "word" ? {} : { accuracy: Math.round((totals.solved / entries.length) * 100) }), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
+            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词拼写" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句抄写", items: entries.length, correct: totals.solved, ...(mode === "word" ? {} : { accuracy: Math.round((totals.solved / entries.length) * 100) }), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
               {mode === "spell" ? "查看综合成绩" : "进入下一板块"}
             </button>
           </div>
