@@ -20,7 +20,7 @@ type PracticeStageResult = { mode: string; title: string; items: number; correct
 const JOURNEY_MODES: Mode[] = ["word", "listen", "read-along", "spell"];
 
 const REQUIRED_MODES: [Mode, string, string, typeof Type][] = [
-  ["word", "单词", "看图写出单词", Type],
+  ["word", "单词拼写", "看图写出单词", Type],
   ["listen", "听音辨词", "听发音，选出正确单词", Headphones],
   ["read-along", "例句跟读", "听标准朗读，再开口练习", Mic],
   ["spell", "单词听写", "听单词发音，拼出单词", Headphones],
@@ -123,7 +123,6 @@ export function Practice() {
                 </button>
               ))}
             </div>
-            <button className="btn btn-ghost btn-xl practice-single-start" onClick={start} disabled={!pool.length}>单项训练 · 只练当前选中的模块</button>
           </div>
           <div className="practice-mode-group">
             <h3 className="eyebrow practice-group-title practice-group-optional">每日选练 · DAILY OPTIONAL</h3>
@@ -158,9 +157,14 @@ export function Practice() {
                   : `可练 ${pool.length} 个词，每轮随机 ${Math.min(practiceWords, pool.length)} 个。`
               : source === "mistakes" ? "太好了！当前没有待强化的错词。已掌握的词会自动退出本模式。" : "这里还没有词，先去学几个，或换个来源。"}
           </p>
-          <button className="btn btn-primary btn-xl" onClick={JOURNEY_MODES.includes(mode) ? startJourney : start} disabled={!pool.length}>
-            {source === "mistakes" ? "开始错词强化" : JOURNEY_MODES.includes(mode) ? "开始四项练习" : "开始一轮"}
-          </button>
+          <div className="practice-actions">
+            <button className="btn btn-primary btn-xl" onClick={JOURNEY_MODES.includes(mode) ? startJourney : start} disabled={!pool.length}>
+              {source === "mistakes" ? "开始错词强化" : JOURNEY_MODES.includes(mode) ? "开始四项练习" : "开始一轮"}
+            </button>
+            {JOURNEY_MODES.includes(mode) && (
+              <button className="btn btn-ghost btn-xl" onClick={start} disabled={!pool.length}>单项练习</button>
+            )}
+          </div>
         </section>
         <section className="panel practice-side">
           <img src={`https://0xlei.tech/words/brand/${mode === "dictation" || mode === "spell" ? "listen" : "typing"}.webp`} alt="" />
@@ -588,7 +592,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           </div>}
           <div className="summary-actions">
             <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
-            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, ...(mode === "word" ? {} : { accuracy: Math.round((totals.solved / entries.length) * 100) }), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
+            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词拼写" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, ...(mode === "word" ? {} : { accuracy: Math.round((totals.solved / entries.length) * 100) }), wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)), answers: resultsRef.current })} autoFocus>
               {mode === "spell" ? "查看综合成绩" : "进入下一板块"}
             </button>
           </div>
