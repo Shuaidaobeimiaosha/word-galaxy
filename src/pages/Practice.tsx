@@ -178,11 +178,20 @@ export function Practice() {
               : source === "mistakes" ? "太好了！当前没有待强化的错词。已掌握的词会自动退出本模式。" : "这里还没有词，先去学几个，或换个来源。"}
           </p>
           <div className="practice-actions">
-            <button className="btn btn-primary btn-xl" onClick={JOURNEY_MODES.includes(mode) ? startJourney : start} disabled={!pool.length}>
-              {source === "mistakes" ? "开始错词强化" : JOURNEY_MODES.includes(mode) ? "开始四项练习" : "开始一轮"}
-            </button>
-            {JOURNEY_MODES.includes(mode) && (
-              <button className="btn btn-ghost btn-xl" onClick={start} disabled={!pool.length}>单项练习</button>
+            {source === "mistakes" ? (
+              <button className="btn btn-primary btn-xl" onClick={start} disabled={!pool.length}>开始错词强化</button>
+            ) : (
+              <>
+                <button
+                  className="btn btn-primary btn-xl"
+                  onClick={startJourney}
+                  disabled={!pool.length || !JOURNEY_MODES.includes(mode)}
+                  aria-disabled={!pool.length || !JOURNEY_MODES.includes(mode)}
+                >
+                  开始四项练习
+                </button>
+                <button className="btn btn-ghost btn-xl" onClick={start} disabled={!pool.length}>单项练习</button>
+              </>
             )}
           </div>
         </section>
