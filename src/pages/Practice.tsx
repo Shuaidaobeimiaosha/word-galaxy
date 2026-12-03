@@ -194,6 +194,16 @@ function SentenceReadAlongRound({ entries, onExit }: { entries: Entry[]; onExit:
     ? (window as SpeechRecognitionWindow).SpeechRecognition || (window as SpeechRecognitionWindow).webkitSpeechRecognition
     : undefined;
 
+  // Automatically play each sentence when the round starts and whenever the child advances.
+  // The on-screen speaker remains available for replaying as many times as needed.
+  useEffect(() => {
+    setHeard("");
+    setScore(null);
+    setMessage("");
+    void play(null, example.en, settings.accent);
+    return () => stopAudio();
+  }, [i, example.en, settings.accent]);
+
   useEffect(() => () => {
     recognition.current?.stop();
     recognition.current = null;
