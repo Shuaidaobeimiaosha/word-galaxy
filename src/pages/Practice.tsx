@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas } from "../atlas/context";
 import type { Entry } from "../atlas/types";
 import { distractors } from "../store/session";
-import { play, stopAudio } from "../lib/audio";
+import { play, stopAudio, unlockAudio } from "../lib/audio";
 import { primeCues, scoreCue } from "../lib/sound";
 import { Speak } from "../ui/Speak";
 import { cue } from "../lib/sound";
@@ -69,6 +69,9 @@ export function Practice() {
   }, [atlas, progress.cards, progress.bookmarks, source, startLevel, mistakePool]);
 
   const startJourney = async () => {
+    // Unlock iPadOS Web Audio synchronously from the user's Start tap,
+    // before the async vocabulary prefetch begins.
+    unlockAudio();
     const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && e.ex.length > 0);
     if (entries.length) setJourney({ entries, stage: 0, results: [] });
@@ -82,6 +85,8 @@ export function Practice() {
     return <TypingRound key={journey.stage} mode={currentMode as "word" | "spell"} entries={journey.entries} onExit={() => setJourney(null)} onAgain={startJourney} onComplete={finishJourneyStage} />;
   }
   const start = async () => {
+    // Preserve the tap's audio activation before awaiting vocabulary downloads.
+    unlockAudio();
     const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
     if (!entries.length) return;
