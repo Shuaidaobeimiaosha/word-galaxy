@@ -513,7 +513,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
   // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。
-  const answerTarget = mode === "sentence" ? target.replace(/[^a-zA-Z0-9]/g, "") : mode === "dictation" || mode === "word" ? target.replace(/\s/g, "") : target;
+  const answerTarget = mode === "sentence" ? target.replace(/[^a-zA-Z0-9]/g, "") : mode === "dictation" ? target.replace(/\s/g, "").replace(/[.]$/, "") : mode === "word" ? target.replace(/\s/g, "") : target;
 
   useEffect(() => {
     setValue("");
