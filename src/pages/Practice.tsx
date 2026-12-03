@@ -64,8 +64,19 @@ export function Practice() {
     const learned = Object.entries(progress.cards)
       .sort((a, b) => (b[1].last ?? 0) - (a[1].last ?? 0))
       .map(([id]) => id);
+    const pathIds: string[] = [];
+    const addUnseenFromLevel = (minimumLevel: number) => {
+      for (const word of atlas.words) {
+        if (word.cefr < minimumLevel || progress.cards[word.id] || pathIds.includes(word.id)) continue;
+        pathIds.push(word.id);
+      }
+    };
+    // Match today's learning journey: follow the full atlas order, skip learned
+    // words, start at the selected level, then wrap to earlier levels if needed.
+    addUnseenFromLevel(startLevel);
+    if (pathIds.length < practiceWords) addUnseenFromLevel(0);
     const ids =
-      source === "recent" ? learned : source === "mistakes" ? mistakePool : source === "saved" ? progress.bookmarks : source === "random" ? atlas.words.map((w) => w.id) : atlas.words.filter((w) => w.cefr >= startLevel).slice(0, 400).map((w) => w.id);
+      source === "recent" ? learned : source === "mistakes" ? mistakePool : source === "saved" ? progress.bookmarks : source === "random" ? atlas.words.map((w) => w.id) : pathIds;
     return ids.filter((id) => atlas.byId.has(id));
   }, [atlas, progress.cards, progress.bookmarks, source, startLevel, mistakePool]);
 
@@ -73,7 +84,7 @@ export function Practice() {
     // Unlock iPadOS Web Audio synchronously from the user's Start tap,
     // before the async vocabulary prefetch begins.
     unlockAudio();
-    const ids = practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
+    const ids = source === "path" ? pool.slice(0, practiceWords) : practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && e.ex.length > 0);
     if (entries.length) setJourney({ entries, stage: 0, results: [] });
   };
@@ -151,7 +162,7 @@ export function Practice() {
           <p className="muted">
             {pool.length
               ? source === "path"
-                ? `从学习路线的前 400 个词里随机抽 ${practiceWords} 个。`
+                ? `按学习路线顺序，从尚未学习的词汇中选取前 ${Math.min(practiceWords, pool.length)} 个；已学词会自动跳过。`
                 : source === "random"
                   ? `从完整词库的 ${pool.length} 个单词中随机抽取，每轮练习 ${Math.min(practiceWords, pool.length)} 个。`
                   : `可练 ${pool.length} 个词，每轮随机 ${Math.min(practiceWords, pool.length)} 个。`
