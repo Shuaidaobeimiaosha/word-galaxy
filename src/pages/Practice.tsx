@@ -471,6 +471,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const started = useRef<number | null>(null);
   const itemFinished = useRef(false);
   const input = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
   const answerTarget = mode === "dictation" ? target.replace(/\s/g, "") : target;
@@ -491,13 +492,17 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const onChange = (next: string) => {
     if (done) return;
     if (started.current === null && next) started.current = performance.now();
-    const answer = mode === "dictation" || mode === "spell" ? next.replace(/\s/g, "") : next;
+    // iPadOS Scribble may emit composed text or invisible spacing characters.
+    const answer = mode === "dictation" || mode === "spell" || mode === "word"
+      ? next.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+      : next;
     const d = typingDelta(value, answer, answerTarget);
     if (settings.sfx && d.total > 0) void cue("key");
     const t = totalsRef.current;
     totalsRef.current = { ...t, typed: t.typed + d.total, correct: t.correct + d.correct };
     setTotals(totalsRef.current);
     setValue(answer);
+    if (composing.current) return;
     // In single-word dictation, wait for the child to press Enter after typing.
     if (mode === "spell") return;
     completeAnswer(answer);
@@ -627,7 +632,12 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           placeholder="键盘输入，或用 Apple Pencil 书写"
           className="typing-input"
           value={value}
-          onChange={(ev) => onChange(ev.target.value)}
+          onChange={(ev) => onChange(ev.currentTarget.value)}
+          onCompositionStart={() => { composing.current = true; }}
+          onCompositionEnd={(ev) => {
+            composing.current = false;
+            onChange(ev.currentTarget.value);
+          }}
           onKeyDown={(ev) => {
             if ((mode === "dictation" || mode === "spell") && ev.key === " ") ev.preventDefault();
             if (mode === "spell" && ev.key === "Enter") {
