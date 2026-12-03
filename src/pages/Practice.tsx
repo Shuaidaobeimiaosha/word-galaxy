@@ -209,7 +209,7 @@ function sentenceMatchScore(expectedText: string, actualText: string) {
   return Math.max(0, Math.round((1 - previous[b.length] / Math.max(a.length, b.length, 1)) * 100));
 }
 
-function SentenceReadAlongRound({ entries, onExit }: { entries: Entry[]; onExit: () => void }) {
+function SentenceReadAlongRound({ entries, onExit, onComplete }: { entries: Entry[]; onExit: () => void; onComplete: (result: PracticeStageResult) => void }) {
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
   const [listening, setListening] = useState(false);
@@ -291,8 +291,9 @@ function SentenceReadAlongRound({ entries, onExit }: { entries: Entry[]; onExit:
       setScore(null);
       setMessage("");
     } else {
-      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence-read-along" as const, items: entries.length, correct, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
-      onExit();
+      const duration = Math.max(0, Math.round((Date.now() - startedAt.current) / 1000));
+      store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "sentence-read-along" as const, items: entries.length, correct, duration }].slice(-1000) }));
+      onComplete({ mode: "read-along", title: "例句跟读", items: entries.length, correct, accuracy: Math.round((correct / entries.length) * 100), duration });
     }
   };
 
@@ -333,7 +334,7 @@ function SentenceReadAlongRound({ entries, onExit }: { entries: Entry[]; onExit:
   );
 }
 
-function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+function ListeningRound({ entries, onExit, onAgain, onComplete }: { entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
@@ -355,7 +356,8 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
   useEffect(() => {
     if (!done || recorded.current) return;
     recorded.current = true;
-    store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "listen" as const, items: entries.length, correct: score, duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) }].slice(-1000) }));
+    const duration = Math.max(0, Math.round((Date.now() - startedAt.current) / 1000));
+    store.progress((p) => ({ ...p, practiceRounds: [...p.practiceRounds, { at: Date.now(), mode: "listen" as const, items: entries.length, correct: score, duration }].slice(-1000) }));
   }, [done, entries.length, score]);
 
   const choose = (id: string) => {
@@ -382,8 +384,8 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
         <h1 className="display">{Math.round((score / entries.length) * 100)}%</h1>
         <p className="lede">答对 {score} / {entries.length} 个单词</p>
         <div className="summary-actions">
-          <button className="btn btn-ghost" onClick={onExit}>返回</button>
-          <button className="btn btn-primary btn-xl" onClick={onAgain}><RotateCcw size={18} /> 再练一轮</button>
+          <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
+          <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode: "listen", title: "听音辨词", items: entries.length, correct: score, accuracy: Math.round((score / entries.length) * 100), duration: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)) })}>进入下一板块</button>
         </div>
       </section>
     </div>
@@ -426,7 +428,7 @@ function ListeningRound({ entries, onExit, onAgain }: { entries: Entry[]; onExit
   );
 }
 
-function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "listen" | "read-along">; entries: Entry[]; onExit: () => void; onAgain: () => void }) {
+function TypingRound({ mode, entries, onExit, onAgain, onComplete }: { mode: Exclude<Mode, "listen" | "read-along">; entries: Entry[]; onExit: () => void; onAgain: () => void; onComplete: (result: PracticeStageResult) => void }) {
   const atlas = useAtlas();
   const settings = useStore((s) => s.settings);
   const [i, setI] = useState(0);
@@ -523,11 +525,9 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Exclude<Mode, "
             </article>)}
           </div>}
           <div className="summary-actions">
-            <button className="btn btn-ghost" onClick={onExit}>
-              返回
-            </button>
-            <button className="btn btn-primary btn-xl" onClick={onAgain} autoFocus>
-              <RotateCcw size={18} /> 再来一轮
+            <button className="btn btn-ghost" onClick={onExit}>结束练习</button>
+            <button className="btn btn-primary btn-xl" onClick={() => onComplete({ mode, title: mode === "word" ? "单词" : mode === "spell" ? "单词听写" : mode === "dictation" ? "句子听写" : "例句", items: entries.length, correct: totals.solved, accuracy: m.accuracy, wpm: m.wpm, duration: Math.max(0, Math.round(totals.ms / 1000)) })} autoFocus>
+              {mode === "spell" ? "查看综合成绩" : "进入下一板块"}
             </button>
           </div>
         </section>
