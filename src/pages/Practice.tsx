@@ -50,7 +50,7 @@ export function Practice() {
   const startLevel = useStore((s) => s.settings.startLevel);
   const practiceWords = useStore((s) => s.settings.practiceWords);
   const [mode, setMode] = useState<Mode>("word");
-  const [source, setSource] = useState<Source>(() => window.location.hash.includes("source=mistakes") ? "mistakes" : Object.keys(progress.cards).length ? "recent" : "path");
+  const [source, setSource] = useState<Source>(() => window.location.hash.includes("source=mistakes") ? "mistakes" : "path");
   const [round, setRound] = useState<{ entries: Entry[]; key: number } | null>(null);
   const [listenRound, setListenRound] = useState<{ entries: Entry[]; key: number } | null>(null);
   const [readRound, setReadRound] = useState<{ entries: Entry[]; key: number } | null>(null);
