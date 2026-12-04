@@ -1,5 +1,8 @@
 /* Word Atlas offline cache: app shell network-first, everything else cache-first. */
-const VERSION = "word-galaxy-v3";
+const VERSION = "word-galaxy-v4";
+const CDN_MEDIA = `${VERSION}-cdn-media`;
+const CDN_HOST = "cdn.jsdelivr.net";
+const CDN_PATH = /^\/gh\/designfuchen\/word-atlas@main\/public\/atlas\/(?:img|thumb)\/[a-z0-9_-]+\.webp$/i;
 const SHELL = `${VERSION}-shell`;
 const MEDIA = `${VERSION}-media`;
 
@@ -23,6 +26,25 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || req.headers.has("range")) return;
   const url = new URL(req.url);
+
+  // Cache original Word Atlas artwork from jsDelivr. These cross-origin
+  // image requests (usually opaque responses) bypass the same-origin cache.
+  if (url.hostname === CDN_HOST && CDN_PATH.test(url.pathname)) {
+    const task = (async () => {
+      const cache = await caches.open(CDN_MEDIA);
+      const hit = await cache.match(req);
+      if (hit) return { response: hit, write: Promise.resolve() };
+      const response = await fetch(req);
+      const write = response.ok || response.type === "opaque"
+        ? cache.put(req, response.clone()).then(() => trim(CDN_MEDIA, 1500))
+        : Promise.resolve();
+      return { response, write };
+    })();
+    event.respondWith(task.then(({ response }) => response));
+    event.waitUntil(task.then(({ write }) => write));
+    return;
+  }
+
   if (url.origin !== location.origin) return;
   const isShell = req.mode === "navigate" || url.pathname.endsWith("/index.json");
   if (isShell) {
