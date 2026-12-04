@@ -183,7 +183,7 @@ export function Practice() {
             ) : (
               <>
                 <button
-                  className="btn btn-ghost btn-xl"
+                  className="btn btn-journey btn-xl"
                   onClick={startJourney}
                   disabled={!pool.length || !JOURNEY_MODES.includes(mode)}
                   aria-disabled={!pool.length || !JOURNEY_MODES.includes(mode)}
