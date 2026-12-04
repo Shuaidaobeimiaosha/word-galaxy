@@ -6,11 +6,11 @@ let audioContext: AudioContext | null = null;
 let token = 0;
 const decoded = new Map<string, Promise<AudioBuffer | null>>();
 
-// The pronunciation recordings are quieter than the app's UI sounds on some
-// iPad speakers. Decode same-origin/CORS-enabled recordings and apply modest
-// gain with compression; retain HTMLAudio as a compatibility fallback.
 function getAudioContext() {
-  if (audioContext?.state === "closed") audioContext = null;
+  if (audioContext?.state === "closed") {
+    audioContext = null;
+    decoded.clear();
+  }
   if (!audioContext) {
     const C = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!C) return null;
@@ -19,11 +19,12 @@ function getAudioContext() {
   return audioContext;
 }
 
-/** Resume the pronunciation context directly inside a user gesture (e.g. Start button). */
+/** Call synchronously from a user gesture, such as the Start button. */
 export function unlockAudio() {
   const context = getAudioContext();
-  if (!context) return;
-  if (context.state !== "running") void context.resume().catch(() => undefined);
+  if (!context || context.state === "running") return;
+  // Keep the resume request attached to the gesture; do not await network work first.
+  void context.resume().catch(() => undefined);
 }
 
 function loadBuffer(url: string, context: AudioContext) {
@@ -41,6 +42,15 @@ function loadBuffer(url: string, context: AudioContext) {
   return pending;
 }
 
+/** Fetch and decode this round's recordings while the question screen is being prepared. */
+export async function primeAudio(urls: Array<string | null | undefined>) {
+  const context = getAudioContext();
+  if (!context) return;
+  if (context.state !== "running") void context.resume().catch(() => undefined);
+  const unique = [...new Set(urls.filter((url): url is string => !!url))];
+  await Promise.all(unique.map((url) => loadBuffer(url, context)));
+}
+
 export function stopAudio() {
   token++;
   current?.pause();
@@ -52,7 +62,7 @@ export function stopAudio() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
-/** Play a recording, falling back to the device voice. Resolves when playback ends. */
+/** Play a recording, falling back to HTMLAudio and then the device voice. */
 export async function play(url: string | null | undefined, text: string, accent: "uk" | "us" = "uk", rate = 1) {
   duck(true);
   try {
@@ -65,19 +75,20 @@ export async function play(url: string | null | undefined, text: string, accent:
 async function speak(url: string | null | undefined, text: string, accent: "uk" | "us", rate: number) {
   stopAudio();
   const mine = ++token;
+
   if (url) {
     const context = getAudioContext();
     if (context) {
       try {
-        // Request resume before awaiting network/decode. On iPadOS the user-gesture
-        // activation can expire while the recording is being fetched.
-        const resume = context.state !== "running" ? context.resume() : Promise.resolve();
+        // Start resuming immediately. The recording may already be decoded by primeAudio.
+        const resume = context.state === "running" ? Promise.resolve() : context.resume();
         const buffer = await loadBuffer(url, context);
         await resume;
         if (mine !== token) return "stopped" as const;
         if (buffer) {
           if (context.state !== "running") await context.resume();
           if (mine !== token) return "stopped" as const;
+          if (context.state !== "running") throw new Error("AudioContext is not running");
           const source = context.createBufferSource();
           const gain = context.createGain();
           const compressor = context.createDynamicsCompressor();
@@ -90,52 +101,67 @@ async function speak(url: string | null | undefined, text: string, accent: "uk" 
           compressor.release.value = 0.15;
           source.connect(gain).connect(compressor).connect(context.destination);
           currentSource = source;
-          await new Promise<void>((resolve) => {
+          await new Promise<void>((resolve, reject) => {
             source.onended = () => resolve();
-            try { source.start(); } catch { resolve(); }
+            try { source.start(); } catch (error) { reject(error); }
           });
           if (mine === token) currentSource = null;
           return "recorded" as const;
         }
       } catch {
-        // CORS, decoding, or iOS autoplay restrictions: use HTMLAudio below.
+        // Try the native media element if Web Audio is suspended or decoding failed.
       }
     }
-    if (mine !== token) return "stopped" as const;
-    const a = new Audio(url);
-    a.volume = 1;
-    a.playbackRate = rate;
-    current = a;
-    try {
-      await a.play();
-      const playback = await new Promise<"ended" | "error" | "stopped">((resolve) => {
-        a.onended = () => resolve("ended");
-        a.onerror = () => resolve("error");
-        a.onpause = () => resolve(mine === token ? "stopped" : "stopped");
-      });
-      if (playback === "ended") return "recorded" as const;
-      // Some iPad Safari builds resolve play() even when the file later fails
-      // to load. Treat media errors as a failed recording and speak the word
-      // with the device voice instead of leaving the question silent.
+
+    // iPad Safari can intermittently reject the first media-element play request.
+    // A fresh element gets one immediate retry before we fall back to system speech.
+    for (let attempt = 0; attempt < 2; attempt++) {
       if (mine !== token) return "stopped" as const;
-      current = null;
-    } catch {
-      if (mine !== token) return "stopped" as const;
-      current = null;
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      audio.volume = 1;
+      audio.playbackRate = rate;
+      audio.setAttribute("playsinline", "");
+      current = audio;
+      try {
+        await audio.play();
+        const outcome = await new Promise<"ended" | "error" | "stopped">((resolve) => {
+          audio.onended = () => resolve("ended");
+          audio.onerror = () => resolve("error");
+          audio.onpause = () => {
+            if (mine !== token) resolve("stopped");
+          };
+        });
+        if (outcome === "ended") return "recorded" as const;
+        if (outcome === "stopped" || mine !== token) return "stopped" as const;
+      } catch {
+        if (mine !== token) return "stopped" as const;
+      }
+      if (current === audio) current = null;
     }
   }
+
   if (!("speechSynthesis" in window)) return "unsupported" as const;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = accent === "uk" ? "en-GB" : "en-US";
-  u.rate = rate * 0.95;
-  u.volume = 1;
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-") === u.lang);
-  const best = voices.find((v) => /premium|enhanced|natural|google/i.test(v.name)) || voices[0];
-  if (best) u.voice = best;
-  await new Promise<void>((resolve) => {
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-    speechSynthesis.speak(u);
+  const speakWithDeviceVoice = () => new Promise<"ended" | "error">((resolve) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = accent === "uk" ? "en-GB" : "en-US";
+    utterance.rate = rate * 0.95;
+    utterance.volume = 1;
+    const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.replace("_", "-") === utterance.lang);
+    const preferred = voices.find((voice) => /premium|enhanced|natural|google/i.test(voice.name)) || voices[0];
+    if (preferred) utterance.voice = preferred;
+    utterance.onend = () => resolve("ended");
+    utterance.onerror = () => resolve("error");
+    window.speechSynthesis.speak(utterance);
   });
-  return "device" as const;
+
+  // Retry once: on iPad the speech engine can occasionally drop the first utterance.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (mine !== token) return "stopped" as const;
+    const outcome = await speakWithDeviceVoice();
+    if (outcome === "ended") return "device" as const;
+    if (mine !== token) return "stopped" as const;
+    window.speechSynthesis.cancel();
+  }
+  return "unsupported" as const;
 }
