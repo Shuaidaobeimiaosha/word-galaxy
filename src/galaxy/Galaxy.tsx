@@ -172,7 +172,20 @@ export function Galaxy({
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const lastTwinkle = useRef(0);
   const dwell = useRef(0);
+  const warmedImages = useRef(new Set<string>());
   useEffect(() => () => window.clearTimeout(dwell.current), []);
+
+  // The full artwork is hosted on a separate CDN, so the app's service worker
+  // cannot cache it. Warm it as soon as a star is previewed; the learner can
+  // read the word card while the full-size image downloads in the background.
+  const warmFullImage = (ref: WordRef) => {
+    const src = atlas.img(ref, "full");
+    if (!src || warmedImages.current.has(src)) return;
+    warmedImages.current.add(src);
+    const image = new Image();
+    image.decoding = "async";
+    image.src = src;
+  };
 
   const local = (e: { clientX: number; clientY: number }) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -217,6 +230,7 @@ export function Galaxy({
     if (hover?.ref.id === ref.id) return;
     dwell.current = window.setTimeout(() => {
       setHover({ ref, x: p.x, y: p.y });
+      warmFullImage(ref);
       const now = performance.now();
       if (store.get().settings.sfx && now - lastTwinkle.current > 400) {
         lastTwinkle.current = now;
@@ -254,6 +268,7 @@ export function Galaxy({
       // First tap previews, second tap opens.
       eng.hover = i;
       setHover({ ref, x: p.x, y: p.y });
+      warmFullImage(ref);
       if (store.get().settings.sfx) void cue("twinkle");
       return;
     }
