@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas } from "../atlas/context";
 import type { Entry } from "../atlas/types";
 import { distractors } from "../store/session";
-import { play, stopAudio, unlockAudio } from "../lib/audio";
+import { play, primeAudio, stopAudio, unlockAudio } from "../lib/audio";
 import { primeCues, scoreCue } from "../lib/sound";
 import { Speak } from "../ui/Speak";
 import { cue } from "../lib/sound";
@@ -49,6 +49,7 @@ export function Practice() {
   const progress = useStore((s) => s.progress);
   const startLevel = useStore((s) => s.settings.startLevel);
   const practiceWords = useStore((s) => s.settings.practiceWords);
+  const accent = useStore((s) => s.settings.accent);
   const [mode, setMode] = useState<Mode>("word");
   const [source, setSource] = useState<Source>(() => window.location.hash.includes("source=mistakes") ? "mistakes" : "path");
   const [round, setRound] = useState<{ entries: Entry[]; key: number } | null>(null);
@@ -93,6 +94,8 @@ export function Practice() {
     unlockAudio();
     const ids = source === "path" ? pool.slice(0, practiceWords) : practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && e.ex.length > 0);
+    // Warm this round's word recordings before the first question effect tries to play them.
+    void primeAudio(entries.map((entry) => atlas.audio(entry, accent)));
     if (entries.length) setJourney({ entries, stage: 0, results: [] });
   };
   const finishJourneyStage = (result: PracticeStageResult) => setJourney((current) => current ? { ...current, stage: current.stage + 1, results: [...current.results, result] } : current);
@@ -109,6 +112,8 @@ export function Practice() {
     const ids = source === "path" ? pool.slice(0, practiceWords) : practiceBatch(pool, hashSeed(String(Date.now())), practiceWords);
     const entries = (await prefetch(atlas, ids)).filter((e): e is Entry => !!e && (mode === "word" || mode === "listen" || mode === "spell" || e.ex.length > 0));
     if (!entries.length) return;
+    // Preload the pronunciation assets while the practice round mounts.
+    void primeAudio(entries.map((entry) => atlas.audio(entry, accent)));
     if (mode === "listen") setListenRound({ entries, key: Date.now() });
     else if (mode === "read-along") setReadRound({ entries, key: Date.now() });
     else setRound({ entries, key: Date.now() });
