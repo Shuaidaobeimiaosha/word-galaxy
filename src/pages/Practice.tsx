@@ -527,6 +527,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const input = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const ignoreInputUntil = useRef(0);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
   // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。
@@ -555,14 +556,26 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
     const dy = event.clientY - start.y;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
     if ((mode !== "word" && mode !== "spell") || !value || itemFinished.current) return;
-    // A horizontal swipe across the answer clears this whole attempt, not just one letter.
+    // A horizontal swipe clears the attempt and suppresses the trailing Scribble character.
+    event.preventDefault();
+    ignoreInputUntil.current = performance.now() + 650;
+    composing.current = false;
     setValue("");
-    if (input.current) input.current.value = "";
-    input.current?.focus();
+    if (input.current) {
+      input.current.value = "";
+      input.current.blur();
+    }
+    window.setTimeout(() => {
+      if (!itemFinished.current) input.current?.focus();
+    }, 420);
   };
 
   const onChange = (next: string) => {
     if (done) return;
+    if (performance.now() < ignoreInputUntil.current) {
+      if (input.current) input.current.value = value;
+      return;
+    }
     if (started.current === null && next) started.current = performance.now();
     // iPadOS Scribble may emit composed text or invisible spacing characters.
     const normalized = next.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
