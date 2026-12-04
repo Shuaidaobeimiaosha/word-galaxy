@@ -8,6 +8,24 @@ const url = (p: string) => `${BASE}/atlas/${p}`;
 const MEDIA_BASE = "https://cdn.jsdelivr.net/gh/designfuchen/word-atlas@main/public/atlas";
 const mediaUrl = (p: string) => `${MEDIA_BASE}/${p}`;
 
+// New editorial illustrations are used only when the original Atlas has no image.
+// Keep the upstream Atlas artwork as the first choice whenever its image bit is set.
+const LOCAL_ILLUSTRATIONS: Record<string, string> = {
+  "pep-red-panda": "red-panda-zoo.webp",
+  "pep-zoo": "red-panda-zoo.webp",
+  "pep-factory-worker": "factory-worker.webp",
+  "pep-office-worker": "office-worker.webp",
+  "pep-delivery-worker": "delivery-worker.webp",
+  "pep-make-the-bed": "make-the-bed.webp",
+  "pep-police-officer": "police-officer.webp",
+  "pep-pe-class": "pe-class.webp",
+  "pep-sports-meet": "sports-meet.webp",
+};
+const localIllustrationUrl = (id: string) => {
+  const file = LOCAL_ILLUSTRATIONS[id];
+  return file ? `${BASE}/illustrations/batch1/${file}` : null;
+};
+
 interface IndexFile {
   id: string;
   name: string;
@@ -79,10 +97,11 @@ export async function loadOpenAtlas(): Promise<Atlas> {
       if (!e) throw new Error(`没有找到词条 ${id}`);
       return e;
     },
-    img: (ref, size = "full") =>
-      ("media" in ref && typeof ref.media === "number" ? ref.media : (ref as Entry).m) & MEDIA.img
-        ? mediaUrl(`${size === "thumb" ? "thumb" : "img"}/${ref.id}.webp`)
-        : null,
+    img: (ref, size = "full") => {
+      const hasOriginal = (("media" in ref && typeof ref.media === "number" ? ref.media : (ref as Entry).m) & MEDIA.img) !== 0;
+      if (hasOriginal) return mediaUrl(`${size === "thumb" ? "thumb" : "img"}/${ref.id}.webp`);
+      return localIllustrationUrl(ref.id);
+    },
     audio(ref, kind) {
       const m = "media" in ref && typeof ref.media === "number" ? ref.media : (ref as Entry).m;
       const localBit = kind === "uk" ? MEDIA.ukLocal : kind === "us" ? MEDIA.usLocal : 0;
