@@ -4670,3 +4670,15 @@ button:disabled {
 .journey-answer.is-wrong .journey-answer-values>b:first-of-type { color:#e58a32; }
 .journey-answer-values>b.expected-answer { color:#78b98a; }
 @media (max-width:560px) { .journey-overview { grid-template-columns:1fr; } .journey-score { padding:14px 10px; } .journey-overview-stats { gap:7px; } .journey-result { padding:13px 11px; } .journey-answer-list { grid-template-columns:1fr; } }
+
+/* Pale green emphasis for the four-stage practice action. */
+.practice-actions .btn-journey {
+  background: var(--sage-soft);
+  color: var(--sage-ink);
+  border: 1px solid color-mix(in srgb, var(--sage) 48%, var(--line-strong));
+  box-shadow: none;
+}
+.practice-actions .btn-journey:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sage-soft) 78%, var(--sage));
+  border-color: var(--sage);
+}
