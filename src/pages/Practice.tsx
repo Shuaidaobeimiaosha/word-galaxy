@@ -526,6 +526,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   const itemFinished = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const e = entries[i];
   const target = mode === "word" || mode === "spell" ? e.w : e.ex[0].en;
   // 单词模块将多词词组按连续字母输入；空格不计入答案长度与判定。
@@ -543,6 +544,20 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
     if ((mode === "word") && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopAudio(), []);
+
+  const clearWordWithSwipe = (event: React.PointerEvent<HTMLParagraphElement>) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || (event.pointerType !== "touch" && event.pointerType !== "pen")) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    if ((mode !== "word" && mode !== "spell") || !value || itemFinished.current) return;
+    // A horizontal swipe across the answer clears this whole attempt, not just one letter.
+    setValue("");
+    if (input.current) input.current.value = "";
+    input.current?.focus();
+  };
 
   const onChange = (next: string) => {
     if (done) return;
@@ -672,7 +687,15 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
             {mode === "spell" ? e.senses.map((s) => s.zh).join("；") : e.ex[0].zh}
           </p>
         )}
-        <p className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-dictation-slots" : mode === "spell" ? "is-spell-slots" : ""}`} style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px` } : undefined} lang="en" aria-hidden="true">
+        <p
+          className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-dictation-slots" : mode === "spell" ? "is-spell-slots" : ""}`}
+          style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px`, touchAction: "pan-y" } : mode === "word" ? { touchAction: "pan-y" } : undefined}
+          onPointerDown={(event) => { if (event.pointerType === "touch" || event.pointerType === "pen") swipeStart.current = { x: event.clientX, y: event.clientY }; }}
+          onPointerUp={clearWordWithSwipe}
+          onPointerCancel={() => { swipeStart.current = null; }}
+          lang="en"
+          aria-hidden="true"
+        >
           {chars.map((ch, k) => {
             const isSeparator = mode === "sentence" ? !/[a-zA-Z0-9]/.test(ch) : (mode === "dictation" || mode === "word") && /\s/.test(ch);
             const answerIndex = typedIndex;
@@ -746,7 +769,7 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           </button>
         )}
         <p className="muted typing-help">
-          {mode === "spell" ? "写完单词后点击「下一个」；最后一个单词点击「完成」。可用 Apple Pencil 修改字母后再确认。" : mode === "dictation" ? "听不清可以点「再听一遍」。可用 Apple Pencil 修改字母，完成后按回车进入下一项。" : "可用键盘或 Apple Pencil 手写；写错可在原位置修改，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
+          {mode === "spell" ? "写错时，在单词区域左右滑动即可清空整词；写完后点击「下一个」或「完成」。" : mode === "word" ? "写错时，在单词区域左右滑动即可清空整词；全部正确后自动进入下一项。" : mode === "dictation" ? "听不清可以点「再听一遍」。可用 Apple Pencil 修改字母，完成后按回车进入下一项。" : "可用键盘或 Apple Pencil 手写；写错可在原位置修改，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
     </div>
