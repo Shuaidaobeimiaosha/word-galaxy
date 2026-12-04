@@ -545,10 +545,12 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopAudio(), []);
 
-  const clearWordWithSwipe = (event: React.PointerEvent<HTMLParagraphElement>) => {
+  const clearWordWithSwipe = (event: React.PointerEvent<HTMLElement>) => {
     const start = swipeStart.current;
     swipeStart.current = null;
     if (!start || (event.pointerType !== "touch" && event.pointerType !== "pen")) return;
+    const target = event.target;
+    if (!(target instanceof Element) || !target.closest(".typing-text, .typing-input")) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
@@ -668,7 +670,19 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
           {mode === "word" ? <><b>{m.wpm}</b> WPM</> : <><b>{m.wpm}</b> WPM · <b>{m.accuracy}%</b></>}
         </span>
       </header>
-      <section className="typing-stage" onClick={() => input.current?.focus()}>
+      <section
+        className="typing-stage"
+        onClick={() => input.current?.focus()}
+        onPointerDownCapture={(event) => {
+          const target = event.target;
+          if ((event.pointerType === "touch" || event.pointerType === "pen") &&
+              target instanceof Element && target.closest(".typing-text, .typing-input")) {
+            swipeStart.current = { x: event.clientX, y: event.clientY };
+          }
+        }}
+        onPointerUpCapture={clearWordWithSwipe}
+        onPointerCancelCapture={() => { swipeStart.current = null; }}
+      >
         {(mode === "word") && (
           <div className="typing-cue">
             <Illustration src={atlas.img(e)} word={e.w} topic={0} eager />
@@ -690,9 +704,6 @@ function TypingRound({ mode, entries, onExit, onComplete }: { mode: Exclude<Mode
         <p
           className={`typing-text ${mode === "word" ? "is-word" : ""} ${mode === "dictation" ? "is-dictation-slots" : mode === "spell" ? "is-spell-slots" : ""}`}
           style={mode === "spell" ? { fontSize: `${Math.min(58, Math.max(24, (window.innerWidth * 0.86) / (chars.length * 0.72)))}px`, touchAction: "pan-y" } : mode === "word" ? { touchAction: "pan-y" } : undefined}
-          onPointerDown={(event) => { if (event.pointerType === "touch" || event.pointerType === "pen") swipeStart.current = { x: event.clientX, y: event.clientY }; }}
-          onPointerUp={clearWordWithSwipe}
-          onPointerCancel={() => { swipeStart.current = null; }}
           lang="en"
           aria-hidden="true"
         >
